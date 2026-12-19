@@ -1,0 +1,3923 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ғылыми ақпаратты верификациялау прототипі</title>
+    <style>
+        /* =========================================================
+           1. DESIGN TOKENS & RESET (100% OFFLINE PURE CSS)
+           ========================================================= */
+        :root {
+            --bg: #F8FAFC;
+            --card: #FFFFFF;
+            --text: #0F172A;
+            --muted: #64748B;
+            --border: #E2E8F0;
+            --border-strong: #CBD5E1;
+            --primary: #1D4ED8;
+            --primary-hover: #1E40AF;
+            --primary-soft: #EFF6FF;
+            --primary-border: #BFDBFE;
+            --green: #16A34A;
+            --green-soft: #F0FDF4;
+            --green-border: #BBF7D0;
+            --green-text: #166534;
+            --amber: #D97706;
+            --amber-soft: #FFFBEB;
+            --amber-border: #FDE68A;
+            --amber-text: #92400E;
+            --red: #DC2626;
+            --red-soft: #FEF2F2;
+            --red-border: #FECACA;
+            --red-text: #991B1B;
+            --radius: 12px;
+            --radius-sm: 8px;
+            --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+            --shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        h1, h2, h3, h4, p { margin: 0; }
+        button, input, select, textarea { font-family: inherit; }
+
+        .container {
+            width: 100%;
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 16px;
+        }
+
+        /* =========================================================
+           2. HEADER & NAVIGATION
+           ========================================================= */
+        .app-header {
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .header-top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 14px 0;
+        }
+
+        .brand-wrap {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-badge {
+            width: 42px;
+            height: 42px;
+            border-radius: 11px;
+            background: var(--primary);
+            color: #FFFFFF;
+            font-weight: 800;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            letter-spacing: -0.5px;
+            box-shadow: 0 2px 6px rgba(29, 78, 216, 0.25);
+        }
+
+        .brand-title {
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--text);
+            line-height: 1.25;
+        }
+
+        .brand-sub {
+            font-size: 12.5px;
+            color: var(--muted);
+            font-weight: 500;
+            margin-top: 2px;
+        }
+
+        .notice-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--primary);
+            background: var(--primary-soft);
+            border: 1px solid var(--primary-border);
+            padding: 6px 12px;
+            border-radius: 999px;
+        }
+
+        .notice-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--primary);
+            flex-shrink: 0;
+        }
+
+        .tabs-bar {
+            display: flex;
+            overflow-x: auto;
+            gap: 4px;
+            border-top: 1px solid var(--border);
+            scrollbar-width: none;
+        }
+        .tabs-bar::-webkit-scrollbar { display: none; }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            border-bottom: 2.5px solid transparent;
+            padding: 12px 14px;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--muted);
+            cursor: pointer;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: color 0.15s, border-color 0.15s, background 0.15s;
+        }
+
+        .tab-btn:hover {
+            color: var(--text);
+            background: #F8FAFC;
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .tab-count {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: #F1F5F9;
+            color: #334155;
+        }
+
+        .tab-btn.active .tab-count {
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+
+        /* =========================================================
+           3. MAIN LAYOUT & COMMON COMPONENTS
+           ========================================================= */
+        .main-content {
+            flex: 1;
+            padding: 22px 0 96px 0;
+        }
+
+        .tab-panel {
+            display: none;
+            animation: fadeIn 0.18s ease-out;
+        }
+        .tab-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+            padding: 20px;
+            margin-bottom: 18px;
+        }
+
+        .card-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .card-title {
+            font-size: 15.5px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .card-sub {
+            font-size: 12.5px;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 9px 15px;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: all 0.15s ease;
+            text-decoration: none;
+            white-space: nowrap;
+            position: relative;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #FFFFFF;
+        }
+        .btn-primary:hover { background: var(--primary-hover); }
+
+        .btn-soft {
+            background: var(--primary-soft);
+            color: var(--primary);
+            border-color: var(--primary-border);
+        }
+        .btn-soft:hover { background: #DBEAFE; }
+
+        .btn-outline {
+            background: #FFFFFF;
+            color: #334155;
+            border-color: var(--border-strong);
+        }
+        .btn-outline:hover { background: #F8FAFC; border-color: #94A3B8; }
+
+        .btn-danger-outline {
+            background: #FFFFFF;
+            color: var(--red);
+            border-color: var(--red-border);
+        }
+        .btn-danger-outline:hover { background: var(--red-soft); }
+
+        .btn-sm {
+            padding: 6px 11px;
+            font-size: 12px;
+        }
+
+        /* Native file input inside label (Safari/macOS/iframe safe) */
+        .file-label-btn {
+            position: relative;
+            overflow: hidden;
+        }
+        .file-label-btn input[type="file"] {
+            position: absolute;
+            opacity: 0;
+            width: 1px;
+            height: 1px;
+            left: 0;
+            top: 0;
+            pointer-events: none;
+        }
+
+        /* Form Inputs */
+        .form-label {
+            display: block;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 6px;
+        }
+
+        .req { color: var(--red); }
+
+        .input, .select, .textarea {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-sm);
+            font-size: 13.5px;
+            color: var(--text);
+            background: #FFFFFF;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+
+        .input:focus, .select:focus, .textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+        }
+
+        .textarea { resize: vertical; }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        /* =========================================================
+           4. TAB 1: STEPPER & CRITERIA PILLS
+           ========================================================= */
+        .stepper {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .step-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 12px;
+            border-radius: 9px;
+            background: #F8FAFC;
+            border: 1px solid var(--border);
+            font-size: 12px;
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .step-item.step-active {
+            background: var(--primary-soft);
+            border-color: var(--primary-border);
+            color: var(--primary);
+        }
+
+        .step-num {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: #FFFFFF;
+            font-size: 11px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .chips-box {
+            margin-top: 12px;
+            padding: 12px;
+            background: #F8FAFC;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            display: none;
+        }
+        .chips-box.show { display: block; }
+
+        .chips-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .sentence-chip {
+            background: #FFFFFF;
+            border: 1px solid var(--border-strong);
+            border-radius: 7px;
+            padding: 6px 10px;
+            font-size: 12.5px;
+            color: var(--text);
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.15s;
+        }
+        .sentence-chip:hover {
+            border-color: var(--primary);
+            background: var(--primary-soft);
+        }
+
+        /* Criteria cards */
+        .criteria-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .criteria-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .criteria-name {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .criteria-max {
+            font-size: 11.5px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 6px;
+            background: #F1F5F9;
+            color: #475569;
+        }
+
+        .pill-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .pill-option {
+            flex: 1 1 auto;
+            min-width: 110px;
+            position: relative;
+        }
+
+        .pill-option input {
+            position: absolute;
+            opacity: 0;
+            width: 1px;
+            height: 1px;
+        }
+
+        .pill-label {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 2px;
+            padding: 9px 11px;
+            border: 1.5px solid var(--border);
+            border-radius: 9px;
+            background: #FFFFFF;
+            cursor: pointer;
+            transition: all 0.15s;
+            height: 100%;
+        }
+
+        .pill-label:hover {
+            border-color: #94A3B8;
+            background: #F8FAFC;
+        }
+
+        .pill-option input:checked + .pill-label {
+            border-color: var(--primary);
+            background: var(--primary-soft);
+            box-shadow: 0 0 0 1px var(--primary);
+        }
+
+        .pill-option input[value="0"]:checked + .pill-label {
+            border-color: var(--red);
+            background: var(--red-soft);
+            box-shadow: 0 0 0 1px var(--red);
+        }
+
+        .pill-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            gap: 6px;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .pill-pts {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 1px 6px;
+            border-radius: 5px;
+            background: #F1F5F9;
+            color: #334155;
+        }
+
+        .pill-option input:checked + .pill-label .pill-pts {
+            background: var(--primary);
+            color: #FFFFFF;
+        }
+
+        .pill-option input[value="0"]:checked + .pill-label .pill-pts {
+            background: var(--red);
+            color: #FFFFFF;
+        }
+
+        .pill-desc {
+            font-size: 11px;
+            color: var(--muted);
+            line-height: 1.3;
+        }
+
+        /* Sticky bottom bar for Tab 1 */
+        .bottom-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(8px);
+            border-top: 1px solid var(--border);
+            box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
+            z-index: 25;
+            padding: 12px 0;
+        }
+
+        .bottom-bar-inner {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .live-score-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .score-badge {
+            font-size: 14px;
+            font-weight: 800;
+            padding: 5px 12px;
+            border-radius: 999px;
+        }
+
+        /* =========================================================
+           5. TAB 2: RESULT & SCORE CIRCLE
+           ========================================================= */
+        .result-hero {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 24px;
+            padding: 22px;
+            border-radius: var(--radius);
+            border: 1.5px solid var(--border);
+            margin-bottom: 18px;
+        }
+
+        .score-circle {
+            width: 104px;
+            height: 104px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #FFFFFF;
+            flex-shrink: 0;
+            box-shadow: var(--shadow);
+        }
+
+        .score-circle-num {
+            font-size: 36px;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .score-circle-den {
+            font-size: 12px;
+            font-weight: 600;
+            opacity: 0.9;
+            margin-top: 3px;
+        }
+
+        .status-tag {
+            display: inline-block;
+            font-size: 11.5px;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .kpi-mini-grid {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .kpi-mini {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .kpi-mini-val {
+            font-size: 18px;
+            font-weight: 800;
+            margin-bottom: 3px;
+        }
+
+        .kpi-mini-lbl {
+            font-size: 11.5px;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        /* =========================================================
+           6. TAB 3: DATABASE KPI, TOOLBAR & TABLE
+           ========================================================= */
+        .kpi-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .kpi-val {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--text);
+            line-height: 1.2;
+        }
+
+        .kpi-lbl {
+            font-size: 12px;
+            color: var(--muted);
+            font-weight: 500;
+            margin-top: 4px;
+        }
+
+        .toolbar-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .search-wrap {
+            flex: 1 1 240px;
+            position: relative;
+        }
+
+        .filter-select {
+            flex: 0 1 210px;
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            background: var(--card);
+            box-shadow: var(--shadow-sm);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 12.5px;
+        }
+
+        th {
+            background: #0F172A;
+            color: #FFFFFF;
+            font-weight: 700;
+            font-size: 11.5px;
+            padding: 11px 12px;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 11px 12px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: top;
+            color: var(--text);
+        }
+
+        tr:last-child td { border-bottom: none; }
+        tbody tr:hover { background: #F8FAFC; }
+
+        .correct-cell {
+            background: var(--green-soft);
+            color: var(--green-text);
+            border-left: 3px solid var(--green);
+            padding: 8px 10px;
+            border-radius: 6px;
+            line-height: 1.45;
+        }
+
+        .code-pill {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 6px;
+            white-space: nowrap;
+        }
+
+        .code-E1 { background: #FEE2E2; color: #991B1B; }
+        .code-E2 { background: #FFEDD5; color: #9A3412; }
+        .code-E3 { background: #FEF3C7; color: #92400E; }
+        .code-E4 { background: #E2E8F0; color: #334155; }
+        .code-E5 { background: #F3E8FF; color: #6B21A8; }
+        .code-E6 { background: #E0E7FF; color: #3730A3; }
+        .code-E7 { background: #FFE4E6; color: #9F1239; }
+
+        .model-pill {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: #F1F5F9;
+            color: #334155;
+            white-space: nowrap;
+        }
+
+        .score-pill {
+            display: inline-block;
+            font-size: 11.5px;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+
+        /* Cards View for DB */
+        .db-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        /* =========================================================
+           7. MODALS & TOAST
+           ========================================================= */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 60;
+        }
+        .modal-backdrop.open { display: flex; }
+
+        .modal-box {
+            background: var(--card);
+            border-radius: 14px;
+            width: 100%;
+            max-width: 620px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 40px rgba(15, 23, 42, 0.2);
+            border: 1px solid var(--border);
+        }
+
+        .modal-head {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #F8FAFC;
+        }
+
+        .modal-body { padding: 20px; }
+        .modal-foot {
+            padding: 14px 20px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            background: #F8FAFC;
+        }
+
+        .toast {
+            position: fixed;
+            top: 18px;
+            right: 18px;
+            z-index: 80;
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            display: none;
+            max-width: 380px;
+        }
+        .toast.show { display: block; animation: fadeIn 0.2s ease-out; }
+        .toast-success { background: var(--green-soft); color: var(--green-text); border-color: var(--green-border); }
+        .toast-error { background: var(--red-soft); color: var(--red-text); border-color: var(--red-border); }
+        .toast-info { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-border); }
+        .toast-warn { background: var(--amber-soft); color: var(--amber-text); border-color: var(--amber-border); }
+
+        /* =========================================================
+           8. RESPONSIVE BREAKPOINTS
+           ========================================================= */
+        @media (max-width: 1024px) {
+            .stepper { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .kpi-mini-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
+
+        @media (max-width: 768px) {
+            .grid-2, .grid-3 { grid-template-columns: 1fr; }
+            .stepper { grid-template-columns: 1fr; }
+            .kpi-mini-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .result-hero { flex-direction: column; align-items: flex-start; }
+        }
+    </style>
+    <style id="modern-theme">
+/* =========================================================
+   MODERN THEME — frosted blue-grey glass, navy sidebar, teal accents
+   (appended after the base styles, overrides tokens and components)
+   ========================================================= */
+:root {
+    --bg: #9db1c6;
+    --card: rgba(255, 255, 255, 0.42);
+    --text: #1c2d42;
+    --muted: #4f647e;
+    --border: rgba(255, 255, 255, 0.62);
+    --border-strong: rgba(96, 122, 154, 0.42);
+    --primary: #2a7482;
+    --primary-hover: #226270;
+    --primary-soft: rgba(63, 154, 166, 0.18);
+    --primary-border: rgba(42, 116, 130, 0.38);
+    --green-soft: rgba(22, 163, 74, 0.14);
+    --green-border: rgba(22, 163, 74, 0.34);
+    --amber-soft: rgba(217, 119, 6, 0.14);
+    --amber-border: rgba(217, 119, 6, 0.36);
+    --red-soft: rgba(220, 38, 38, 0.11);
+    --red-border: rgba(220, 38, 38, 0.32);
+    --radius: 22px;
+    --radius-sm: 14px;
+    --shadow-sm: 0 8px 22px rgba(38, 60, 92, 0.13), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    --shadow: 0 16px 36px rgba(38, 60, 92, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    --sidebar-w: 288px;
+    --gap: 22px;
+}
+
+html { background: #8fa5bb; }
+
+body {
+    display: block;
+    min-height: 100vh;
+    color: var(--text);
+    background:
+        radial-gradient(1100px 620px at 12% -8%, #d6e2ee 0%, transparent 62%),
+        radial-gradient(900px 560px at 100% 0%, #bdd1e4 0%, transparent 58%),
+        linear-gradient(165deg, #a5b9cc 0%, #8fa6bd 55%, #7f98b2 100%);
+    background-attachment: fixed;
+}
+
+/* soft concrete grain */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.09;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+.container { max-width: none; padding: 0; }
+
+/* ---------- App shell ---------- */
+.app-shell {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+    gap: var(--gap);
+    padding: 18px;
+    min-height: 100vh;
+    align-items: start;
+}
+
+.app-main { min-width: 0; }
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+    position: sticky;
+    top: 18px;
+    height: calc(100vh - 36px);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 22px 16px 18px;
+    border-radius: 32px;
+    color: #dbe7f3;
+    background: linear-gradient(180deg, #3a5779 0%, #263c57 52%, #1d3047 100%);
+    box-shadow:
+        0 24px 54px rgba(20, 36, 60, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2),
+        inset 0 -3px 8px rgba(0, 0, 0, 0.25);
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+.sidebar::-webkit-scrollbar { display: none; }
+
+.side-profile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    text-align: center;
+    padding: 4px 4px 10px;
+}
+
+.avatar-ring {
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    padding: 5px;
+    background: linear-gradient(145deg, #d3e3f0, #6b86a5);
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.avatar-core {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    font-weight: 800;
+    font-size: 26px;
+    letter-spacing: -1px;
+    background: radial-gradient(circle at 30% 24%, #6cc0c9, #2a7482 72%);
+    box-shadow: inset 0 3px 8px rgba(255, 255, 255, 0.38), inset 0 -7px 12px rgba(0, 0, 0, 0.3);
+}
+
+.brand-title { font-size: 14.5px; line-height: 1.35; color: #fff; font-weight: 800; }
+.brand-sub { font-size: 11.5px; color: #a9bdd2; margin-top: 4px; line-height: 1.4; }
+
+.tabs-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    border: none;
+    overflow: visible;
+}
+
+.tab-btn {
+    width: 100%;
+    justify-content: flex-start;
+    padding: 13px 14px;
+    border: 1px solid transparent;
+    border-bottom: 1px solid transparent;
+    border-radius: 18px;
+    color: #c9d8e8;
+    font-size: 13.5px;
+    font-weight: 600;
+    gap: 12px;
+    white-space: normal;
+    text-align: left;
+    line-height: 1.3;
+}
+.tab-btn svg { width: 22px; height: 22px; flex: none; opacity: 0.92; }
+.tab-btn:hover { background: rgba(255, 255, 255, 0.09); color: #fff; }
+.tab-btn.active {
+    color: #173047;
+    border-color: rgba(255, 255, 255, 0.65);
+    border-bottom-color: rgba(255, 255, 255, 0.65);
+    background: linear-gradient(180deg, #eaf3f8, #b8d2dc);
+    box-shadow: 0 9px 20px rgba(8, 22, 42, 0.38), inset 0 1px 0 #fff;
+}
+.tab-btn .tab-count { margin-left: auto; background: rgba(255, 255, 255, 0.15); color: #e6f0f8; }
+.tab-btn.active .tab-count { background: rgba(23, 48, 71, 0.15); color: #173047; }
+
+.side-card {
+    margin-top: auto;
+    padding: 16px;
+    border-radius: 24px;
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04));
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 12px 26px rgba(0, 0, 0, 0.26);
+}
+.side-card h4 { color: #fff; font-size: 14px; font-weight: 800; margin-bottom: 8px; }
+.scale-row { display: flex; align-items: center; gap: 9px; font-size: 12px; color: #d3e1ef; margin: 6px 0; }
+.scale-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08); }
+.scale-dot.g { background: #4ade80; }
+.scale-dot.a { background: #fbbf24; }
+.scale-dot.r { background: #f87171; }
+.side-card .btn { width: 100%; margin-top: 10px; }
+.side-note { font-size: 11px; color: #9db3ca; line-height: 1.45; margin-top: 10px; }
+
+/* ---------- Top bar ---------- */
+.topbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 20px;
+    padding: 2px 4px 0;
+}
+
+.page-title {
+    font-size: 34px;
+    font-weight: 800;
+    letter-spacing: -0.6px;
+    color: #22364f;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55), 0 -1px 0 rgba(30, 52, 80, 0.18);
+}
+
+.top-search {
+    margin-left: auto;
+    flex: 1 1 320px;
+    max-width: 520px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 50px;
+    padding: 0 18px;
+    border-radius: 999px;
+    color: #4f647e;
+    background: rgba(255, 255, 255, 0.42);
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    box-shadow: inset 2px 2px 7px rgba(70, 95, 125, 0.2), inset -2px -2px 7px rgba(255, 255, 255, 0.65), 0 6px 16px rgba(40, 62, 92, 0.1);
+}
+.top-search svg { width: 20px; height: 20px; flex: none; }
+.top-search input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 14px;
+    color: var(--text);
+}
+.top-search input::placeholder { color: #667c96; }
+
+.avatar-mini {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    font-weight: 800;
+    font-size: 15px;
+    background: radial-gradient(circle at 30% 24%, #6cc0c9, #2a7482 72%);
+    border: 2px solid rgba(255, 255, 255, 0.7);
+    box-shadow: 0 10px 20px rgba(30, 60, 90, 0.35), inset 0 2px 5px rgba(255, 255, 255, 0.4);
+}
+
+/* ---------- Content ---------- */
+.main-content { padding: 0 0 120px; }
+
+.card {
+    background: var(--card);
+    -webkit-backdrop-filter: blur(16px) saturate(1.15);
+    backdrop-filter: blur(16px) saturate(1.15);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    padding: 22px;
+    margin-bottom: 20px;
+}
+.card-title { font-size: 16px; color: #1a2b40; }
+.card-sub { color: var(--muted); }
+
+/* Buttons */
+.btn {
+    border-radius: 999px;
+    padding: 10px 18px;
+    font-weight: 700;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+.btn:active { transform: translateY(1px); }
+.btn-primary {
+    background: linear-gradient(180deg, #3590a0 0%, #226a7a 100%);
+    border-color: rgba(255, 255, 255, 0.38);
+    color: #fff;
+    box-shadow: 0 9px 18px rgba(28, 86, 102, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+.btn-primary:hover { background: linear-gradient(180deg, #3d9aab 0%, #1f6272 100%); transform: translateY(-1px); }
+.btn-soft {
+    background: rgba(63, 154, 166, 0.2);
+    color: #1b5f6c;
+    border-color: rgba(42, 116, 130, 0.36);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+.btn-soft:hover { background: rgba(63, 154, 166, 0.3); }
+.btn-outline {
+    background: rgba(255, 255, 255, 0.55);
+    color: #29405a;
+    border-color: rgba(255, 255, 255, 0.8);
+    box-shadow: 0 5px 12px rgba(40, 62, 92, 0.13), inset 0 1px 0 #fff;
+}
+.btn-outline:hover { background: rgba(255, 255, 255, 0.78); border-color: #fff; transform: translateY(-1px); }
+.btn-danger-outline {
+    background: rgba(255, 255, 255, 0.55);
+    color: #b42323;
+    border-color: rgba(220, 38, 38, 0.35);
+}
+.btn-danger-outline:hover { background: rgba(254, 226, 226, 0.85); }
+.btn:focus-visible, .tab-btn:focus-visible { outline: 3px solid rgba(255, 255, 255, 0.9); outline-offset: 2px; box-shadow: 0 0 0 5px rgba(42, 116, 130, 0.55); }
+
+/* Inputs: inset, soft */
+.form-label { color: #2c4260; }
+.input, .select, .textarea {
+    background: rgba(255, 255, 255, 0.58);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    border-radius: 14px;
+    padding: 11px 14px;
+    color: var(--text);
+    box-shadow: inset 2px 2px 6px rgba(70, 95, 125, 0.17), inset -2px -2px 6px rgba(255, 255, 255, 0.65);
+}
+.input:focus, .select:focus, .textarea:focus {
+    border-color: #2a7482;
+    box-shadow: inset 2px 2px 6px rgba(70, 95, 125, 0.14), 0 0 0 3px rgba(42, 116, 130, 0.25);
+}
+
+/* Stepper */
+.stepper { gap: 10px; }
+.step-item {
+    background: rgba(255, 255, 255, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    border-radius: 16px;
+    color: #2c4260;
+    box-shadow: 0 4px 10px rgba(40, 62, 92, 0.09), inset 0 1px 0 #fff;
+}
+.step-num { background: linear-gradient(180deg, #3590a0, #226a7a); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4); }
+.step-item.step-active {
+    background: linear-gradient(180deg, #3590a0, #226a7a);
+    border-color: rgba(255, 255, 255, 0.4);
+    color: #fff;
+}
+.step-item.step-active .step-num { background: rgba(255, 255, 255, 0.28); }
+
+.chips-box { background: rgba(255, 255, 255, 0.45); border-color: rgba(255, 255, 255, 0.7); border-radius: 16px; }
+.sentence-chip { background: rgba(255, 255, 255, 0.7); border-color: rgba(255, 255, 255, 0.85); border-radius: 12px; }
+
+/* Criteria */
+.criteria-card {
+    background: var(--card);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow-sm);
+}
+.criteria-max { background: rgba(42, 116, 130, 0.16); color: #1b5f6c; border-radius: 999px; padding: 3px 10px; }
+.pill-label {
+    background: rgba(255, 255, 255, 0.62);
+    border: 1.5px solid rgba(255, 255, 255, 0.85);
+    border-radius: 14px;
+    box-shadow: 0 4px 10px rgba(40, 62, 92, 0.1), inset 0 1px 0 #fff;
+}
+.pill-label:hover { border-color: rgba(42, 116, 130, 0.5); background: rgba(255, 255, 255, 0.85); }
+.pill-option input:checked + .pill-label {
+    border-color: #2a7482;
+    background: rgba(63, 154, 166, 0.24);
+    box-shadow: 0 0 0 1px #2a7482, 0 6px 14px rgba(42, 116, 130, 0.25);
+}
+.pill-option input:focus-visible + .pill-label { outline: 3px solid #fff; box-shadow: 0 0 0 5px rgba(42, 116, 130, 0.55); }
+.pill-pts { background: rgba(42, 116, 130, 0.14); color: #1b4f5b; }
+.pill-option input:checked + .pill-label .pill-pts { background: #226a7a; color: #fff; }
+
+/* Result */
+.result-hero { border-radius: 28px; box-shadow: var(--shadow); border-width: 1px; }
+.kpi-mini {
+    background: var(--card);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    box-shadow: var(--shadow-sm);
+}
+
+/* KPI cards (pastel, raised) */
+.kpi-card {
+    position: relative;
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    border-radius: 24px;
+    padding: 18px;
+    box-shadow: 0 12px 26px rgba(38, 60, 92, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+    background: rgba(255, 255, 255, 0.45);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+}
+.stat-1, .grid-4 > .kpi-card:nth-child(1) { background: linear-gradient(160deg, rgba(150, 214, 208, 0.82), rgba(124, 190, 190, 0.6)); }
+.stat-2, .grid-4 > .kpi-card:nth-child(2) { background: linear-gradient(160deg, rgba(206, 220, 233, 0.9), rgba(176, 196, 216, 0.6)); }
+.stat-3, .grid-4 > .kpi-card:nth-child(3) { background: linear-gradient(160deg, rgba(228, 240, 249, 0.92), rgba(196, 218, 236, 0.6)); }
+.stat-4, .grid-4 > .kpi-card:nth-child(4) { background: linear-gradient(160deg, rgba(176, 172, 222, 0.85), rgba(146, 148, 200, 0.62)); }
+.kpi-val { color: #14263b; }
+.kpi-lbl { color: #35506b; font-weight: 600; }
+
+.stat-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 15px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 12px;
+    color: #2d4a66;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.35));
+    box-shadow: 0 6px 12px rgba(38, 60, 92, 0.18), inset 0 1px 0 #fff;
+}
+.stat-icon svg { width: 24px; height: 24px; }
+.stat-title { font-size: 13.5px; font-weight: 700; color: #1c3249; margin-bottom: 4px; }
+.stat-sub { font-size: 12.5px; font-weight: 700; color: #1b6b53; margin-top: 4px; }
+
+/* Table */
+.table-wrap {
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.4);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    box-shadow: var(--shadow-sm);
+}
+th { background: linear-gradient(180deg, #34506f, #243a55); color: #fff; }
+td { border-bottom-color: rgba(120, 146, 176, 0.28); }
+tbody tr:hover { background: rgba(255, 255, 255, 0.45); }
+.model-pill { background: rgba(255, 255, 255, 0.7); }
+.db-card {
+    background: var(--card);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    border-color: rgba(255, 255, 255, 0.7);
+    border-radius: 22px;
+    box-shadow: var(--shadow-sm);
+}
+
+/* Hero banner (verify tab) */
+.hero {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 20px;
+    padding: 30px 36px;
+    margin-bottom: 20px;
+    border-radius: 30px;
+    overflow: hidden;
+    color: #eef4fa;
+    background: linear-gradient(135deg, #4a5e75 0%, #36485d 55%, #2b3b4f 100%);
+    box-shadow: 0 20px 42px rgba(25, 42, 68, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -3px 10px rgba(0, 0, 0, 0.26);
+}
+.hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(100deg, rgba(255, 255, 255, 0.035) 0 2px, transparent 2px 10px);
+}
+.hero > * { position: relative; z-index: 1; }
+.hero h2 { font-size: 30px; font-weight: 800; color: #fff; margin-bottom: 10px; letter-spacing: -0.4px; }
+.hero p { color: #cbd9e7; max-width: 540px; font-size: 14.5px; line-height: 1.55; }
+.hero .btn { margin-top: 20px; padding: 12px 24px; font-size: 14px; }
+.hero-art { justify-self: end; width: 100%; max-width: 380px; }
+.hero-art svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.3)); }
+
+.stats-row { margin-bottom: 22px; }
+
+/* Charts (database tab) */
+.charts-row { margin-bottom: 4px; }
+.chart-card .card-header { margin-bottom: 8px; }
+.bars {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 12px;
+    align-items: end;
+    height: 190px;
+    padding: 8px 4px 0;
+    border-bottom: 1px solid rgba(96, 122, 154, 0.3);
+}
+.bar-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 6px; }
+.bar-val { font-size: 12px; font-weight: 800; color: #1c3249; }
+.bar {
+    width: 100%;
+    max-width: 44px;
+    border-radius: 14px 14px 8px 8px;
+    min-height: 6px;
+    box-shadow: 0 6px 12px rgba(38, 60, 92, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    transition: height 0.5s ease;
+}
+.bar-lbls { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 12px; padding: 6px 4px 0; }
+.bar-lbl { text-align: center; font-size: 12px; font-weight: 700; color: #35506b; }
+.donut-wrap { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+.donut-wrap svg { width: 170px; height: 170px; flex: none; filter: drop-shadow(0 8px 12px rgba(38, 60, 92, 0.22)); }
+.legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; flex: 1; min-width: 180px; }
+.legend li { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; color: #1c3249; }
+.legend i { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.legend b { margin-left: auto; font-weight: 800; }
+
+/* Floating bottom bar (verify tab) */
+.bottom-bar {
+    left: calc(var(--sidebar-w) + var(--gap) + 18px);
+    right: 18px;
+    bottom: 18px;
+    padding: 12px 20px;
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    border-radius: 28px;
+    background: rgba(236, 244, 250, 0.78);
+    -webkit-backdrop-filter: blur(18px) saturate(1.2);
+    backdrop-filter: blur(18px) saturate(1.2);
+    box-shadow: 0 16px 38px rgba(30, 50, 80, 0.28), inset 0 1px 0 #fff;
+}
+.bottom-bar .container { padding: 0; }
+
+/* Modals & toast */
+.modal-box {
+    background: rgba(240, 246, 251, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    border-radius: 26px;
+    box-shadow: 0 30px 70px rgba(20, 36, 60, 0.4);
+}
+
+/* Entrance animation, respects reduced motion */
+@keyframes riseIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.tab-panel.active > * { animation: riseIn 0.35s ease both; }
+.tab-panel.active > *:nth-child(2) { animation-delay: 0.04s; }
+.tab-panel.active > *:nth-child(3) { animation-delay: 0.08s; }
+.tab-panel.active > *:nth-child(4) { animation-delay: 0.12s; }
+@media (prefers-reduced-motion: reduce) {
+    .tab-panel.active > * { animation: none; }
+    .bar, .btn { transition: none; }
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1100px) {
+    .app-shell { grid-template-columns: 1fr; padding: 12px; gap: 14px; }
+    .sidebar {
+        position: static;
+        height: auto;
+        flex-direction: row;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 14px;
+        border-radius: 26px;
+    }
+    .side-profile { flex-direction: row; text-align: left; padding: 0; }
+    .avatar-ring { width: 52px; height: 52px; padding: 3px; }
+    .avatar-core { font-size: 16px; }
+    .brand-sub { display: none; }
+    .tabs-bar { flex-direction: row; overflow-x: auto; flex: 1 1 100%; scrollbar-width: none; }
+    .tabs-bar::-webkit-scrollbar { display: none; }
+    .tab-btn { width: auto; white-space: nowrap; padding: 10px 14px; }
+    .side-card { display: none; }
+    .bottom-bar { left: 12px; right: 12px; bottom: 12px; }
+    .hero { grid-template-columns: 1fr; padding: 24px; }
+    .hero-art { display: none; }
+    .page-title { font-size: 26px; }
+}
+@media (max-width: 768px) {
+    .bars { gap: 6px; }
+    .bar-lbls { gap: 6px; }
+}
+
+/* sidebar button on dark card */
+.side-card .btn-soft {
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.35);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+.side-card .btn-soft:hover { background: rgba(255, 255, 255, 0.26); }
+@media (max-width: 768px) {
+    .hero h2 { font-size: 23px; }
+    .hero { padding: 20px; border-radius: 24px; }
+    .kpi-val { font-size: 21px; }
+}
+
+.toast { top: 86px; right: 24px; bottom: auto; border-radius: 18px; z-index: 80; }
+
+    </style>
+
+<style id="coloros-motion">
+/* =========================================================
+   COLOROS-STYLE MOTION LAYER (spring physics, GPU-only properties)
+   Appended last so it refines the theme without touching the layout.
+   ========================================================= */
+:root {
+    --spring: cubic-bezier(.32, .72, 0, 1);
+    --spring-soft: cubic-bezier(.22, .8, .2, 1);
+    --spring-pop: cubic-bezier(.34, 1.45, .64, 1);
+    --ease-out: cubic-bezier(.22, 1, .36, 1);
+    --ease-in: cubic-bezier(.4, 0, 1, 1);
+}
+@supports (transition-timing-function: linear(0, 1)) {
+    :root {
+        --spring: linear(0, 0.0218, 0.0777, 0.1553, 0.2451, 0.3399, 0.4343, 0.5244, 0.6079, 0.6831, 0.7495, 0.8068, 0.8554, 0.8957, 0.9286, 0.9548, 0.9752, 0.9907, 1.0021, 1.01, 1.0152, 1.0183, 1.0197, 1.0199, 1.0192, 1.0179, 1.0163, 1.0144, 1.0125, 1.0107, 1.0089, 1.0073, 1.0059, 1.0046, 1.0035, 1.0026, 1.0018, 1.0012, 1.0008, 1.0004, 1.0001, 0.9999, 0.9998, 0.9997, 1);
+        --spring-soft: linear(0, 0.0181, 0.0641, 0.1278, 0.2014, 0.2794, 0.3577, 0.4336, 0.5052, 0.5714, 0.6316, 0.6857, 0.7337, 0.7758, 0.8125, 0.8442, 0.8713, 0.8944, 0.9139, 0.9303, 0.9439, 0.9553, 0.9646, 0.9722, 0.9784, 0.9834, 0.9875, 0.9907, 0.9932, 0.9951, 0.9967, 0.9978, 0.9987, 0.9994, 0.9998, 1.0001, 1.0004, 1.0005, 1.0006, 1.0006, 1.0006, 1.0006, 1.0006, 1.0005, 1);
+        --spring-pop: linear(0, 0.0337, 0.1201, 0.2393, 0.3748, 0.5133, 0.6453, 0.764, 0.8655, 0.9479, 1.0112, 1.0566, 1.0859, 1.1018, 1.1068, 1.1036, 1.0946, 1.0821, 1.0677, 1.0529, 1.0387, 1.0259, 1.015, 1.006, 0.9991, 0.9942, 0.991, 0.9892, 0.9886, 0.9889, 0.9898, 0.9911, 0.9927, 0.9943, 0.9958, 0.9972, 0.9983, 0.9993, 1.0001, 1.0006, 1.0009, 1.0011, 1.0012, 1.0012, 1);
+    }
+}
+
+/* ---------- Smooth scrolling: static fixed layers instead of per-frame repaints ---------- */
+body { background: transparent; background-attachment: scroll; }
+html::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+        radial-gradient(1100px 620px at 12% -8%, #d6e2ee 0%, transparent 62%),
+        radial-gradient(900px 560px at 100% 0%, #bdd1e4 0%, transparent 58%),
+        linear-gradient(165deg, #a5b9cc 0%, #8fa6bd 55%, #7f98b2 100%);
+    transform: translateZ(0);
+}
+body::before { mix-blend-mode: normal; opacity: 0.07; transform: translateZ(0); }
+.sidebar, .modal-box { overscroll-behavior: contain; }
+@media (max-width: 1100px) {
+    .card, .criteria-card, .kpi-card, .db-card, .table-wrap, .kpi-mini {
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+    }
+}
+
+/* ---------- Keyframes (single-keyframe form: the element's own style is the end state) ---------- */
+@keyframes csRise  { from { opacity: 0; transform: translate3d(0, 20px, 0) scale(.985); } }
+@keyframes csRow   { from { opacity: 0; transform: translate3d(0, 12px, 0); } }
+@keyframes csPop   { from { opacity: 0; transform: scale(.55); } }
+@keyframes csPick  { from { transform: scale(.93); } }
+@keyframes csBarGrow { from { transform: scaleY(0); } }
+@keyframes csStroke  { from { stroke-width: 0; opacity: 0; } }
+@keyframes csBarIn { from { opacity: 0; transform: translate3d(0, 44px, 0) scale(.97); } }
+@keyframes csTitle { from { opacity: 0; transform: translate3d(0, 10px, 0); } }
+@keyframes csLeave { to { opacity: 0; transform: translate3d(0, -8px, 0) scale(.992); } }
+
+/* ---------- Page transitions ---------- */
+.tab-panel { animation: none; }
+.tab-panel.active > * {
+    animation: csRise .8s var(--spring) backwards;
+    animation-delay: calc(var(--i, 8) * 55ms);
+}
+.tab-panel.active > :nth-child(1) { --i: 0; }
+.tab-panel.active > :nth-child(2) { --i: 1; }
+.tab-panel.active > :nth-child(3) { --i: 2; }
+.tab-panel.active > :nth-child(4) { --i: 3; }
+.tab-panel.active > :nth-child(5) { --i: 4; }
+.tab-panel.active > :nth-child(6) { --i: 5; }
+.tab-panel.active > :nth-child(7) { --i: 6; }
+.tab-panel.cs-leave { animation: csLeave .16s var(--ease-in) both; }
+.page-title.cs-title { animation: csTitle .65s var(--spring) both; }
+
+/* KPI cards enter one by one instead of the whole row at once */
+.tab-panel.active > .grid-4, .tab-panel.active > .stats-row { animation: none; }
+.tab-panel.active .grid-4 > *, .tab-panel.active .stats-row > * {
+    animation: csRise .85s var(--spring) backwards;
+    animation-delay: calc(var(--j, 4) * 60ms + 60ms);
+}
+.tab-panel.active .grid-4 > :nth-child(1), .tab-panel.active .stats-row > :nth-child(1) { --j: 0; }
+.tab-panel.active .grid-4 > :nth-child(2), .tab-panel.active .stats-row > :nth-child(2) { --j: 1; }
+.tab-panel.active .grid-4 > :nth-child(3), .tab-panel.active .stats-row > :nth-child(3) { --j: 2; }
+.tab-panel.active .grid-4 > :nth-child(4), .tab-panel.active .stats-row > :nth-child(4) { --j: 3; }
+
+/* Result score circle pops in */
+#resultCircle { animation: csPop .9s var(--spring-pop) .15s backwards; }
+
+/* ---------- Sliding sidebar indicator (shared-element feel) ---------- */
+.tabs-bar { position: relative; }
+.tab-btn { position: relative; z-index: 1; }
+.cs-tab-ind {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 0;
+    pointer-events: none;
+    border-radius: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    background: linear-gradient(180deg, #eaf3f8, #b8d2dc);
+    box-shadow: 0 9px 20px rgba(8, 22, 42, 0.38), inset 0 1px 0 #fff;
+    transition: transform .7s var(--spring), width .7s var(--spring), height .7s var(--spring);
+    will-change: transform;
+}
+.tabs-bar.cs-ind-ready .tab-btn.active {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+}
+
+/* ---------- Press feedback: quick squeeze, springy release ---------- */
+.btn, .tab-btn, .sentence-chip, .pill-label, .step-item {
+    -webkit-tap-highlight-color: transparent;
+    transition:
+        transform .65s var(--spring-pop),
+        box-shadow .35s var(--ease-out),
+        background-color .28s ease,
+        border-color .28s ease,
+        color .28s ease,
+        opacity .28s ease;
+}
+.btn:active, .tab-btn:active, .sentence-chip:active, .pill-label:active, .step-item:active {
+    transform: scale(.955);
+    transition:
+        transform .12s var(--ease-out),
+        box-shadow .2s ease,
+        background-color .2s ease,
+        border-color .2s ease,
+        color .2s ease;
+}
+.btn-primary:hover, .btn-outline:hover { transform: translate3d(0, -1px, 0); }
+.btn-primary:active, .btn-outline:active { transform: scale(.955); }
+.pill-option input:checked + .pill-label { animation: csPick .55s var(--spring-pop); }
+
+/* ---------- Hover lift (pointer devices only) ---------- */
+.db-card, .criteria-card, .kpi-card, .kpi-mini {
+    transition: transform .65s var(--spring), box-shadow .45s var(--ease-out), background-color .3s ease;
+}
+@media (hover: hover) {
+    .db-card:hover, .criteria-card:hover, .kpi-card:hover { transform: translate3d(0, -3px, 0); box-shadow: var(--shadow); }
+}
+tbody tr { transition: background-color .25s ease; }
+
+/* ---------- Inputs ---------- */
+.input, .select, .textarea {
+    transition: box-shadow .4s var(--ease-out), border-color .28s ease, background-color .28s ease;
+}
+
+/* ---------- Dialogs: spring in, smooth out (no display:none jump) ---------- */
+.modal-backdrop {
+    display: flex;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: rgba(15, 23, 42, 0);
+    -webkit-backdrop-filter: blur(0px);
+    backdrop-filter: blur(0px);
+    transition:
+        opacity .3s var(--ease-out),
+        background-color .3s ease,
+        -webkit-backdrop-filter .35s ease,
+        backdrop-filter .35s ease,
+        visibility 0s linear .35s;
+}
+.modal-backdrop.open {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    background: rgba(15, 23, 42, 0.42);
+    -webkit-backdrop-filter: blur(10px) saturate(1.1);
+    backdrop-filter: blur(10px) saturate(1.1);
+    transition:
+        opacity .3s var(--ease-out),
+        background-color .3s ease,
+        -webkit-backdrop-filter .35s ease,
+        backdrop-filter .35s ease,
+        visibility 0s;
+}
+.modal-box {
+    opacity: 0;
+    transform: translate3d(0, 36px, 0) scale(.93);
+    transition: transform .3s var(--ease-in), opacity .22s ease;
+}
+.modal-backdrop.open .modal-box {
+    opacity: 1;
+    transform: none;
+    transition: transform .8s var(--spring), opacity .3s var(--ease-out);
+}
+
+/* ---------- Toast: slides from the corner with a spring ---------- */
+.toast {
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    animation: none;
+    transform-origin: 100% 0;
+    transform: translate3d(28px, -10px, 0) scale(.94);
+    transition: transform .35s var(--ease-in), opacity .25s ease, visibility 0s linear .35s;
+}
+.toast.show {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    animation: none;
+    transform: none;
+    transition: transform .8s var(--spring), opacity .3s var(--ease-out), visibility 0s;
+}
+
+/* ---------- Bottom action bar slides up whenever it appears ---------- */
+.bottom-bar { animation: csBarIn 1s var(--spring) backwards; }
+
+/* ---------- Lists & charts (replay on tab open / filter change, not on every keystroke) ---------- */
+.criteria-card { animation: csRise .85s var(--spring) backwards; animation-delay: calc(var(--k, 6) * 45ms + 120ms); }
+#criteriaGrid > :nth-child(1) { --k: 0; } #criteriaGrid > :nth-child(2) { --k: 1; }
+#criteriaGrid > :nth-child(3) { --k: 2; } #criteriaGrid > :nth-child(4) { --k: 3; }
+#criteriaGrid > :nth-child(5) { --k: 4; } #criteriaGrid > :nth-child(6) { --k: 5; }
+
+.cs-listfx #dbCardsWrap > *, .cs-listfx #catalogGrid > * {
+    animation: csRise .8s var(--spring) backwards;
+    animation-delay: calc(var(--k, 12) * 32ms);
+}
+.cs-listfx #dbTableBody tr {
+    animation: csRow .6s var(--spring) backwards;
+    animation-delay: calc(var(--k, 12) * 26ms);
+}
+#dbCardsWrap > :nth-child(1), #catalogGrid > :nth-child(1), #dbTableBody > :nth-child(1) { --k: 0; }
+#dbCardsWrap > :nth-child(2), #catalogGrid > :nth-child(2), #dbTableBody > :nth-child(2) { --k: 1; }
+#dbCardsWrap > :nth-child(3), #catalogGrid > :nth-child(3), #dbTableBody > :nth-child(3) { --k: 2; }
+#dbCardsWrap > :nth-child(4), #catalogGrid > :nth-child(4), #dbTableBody > :nth-child(4) { --k: 3; }
+#dbCardsWrap > :nth-child(5), #catalogGrid > :nth-child(5), #dbTableBody > :nth-child(5) { --k: 4; }
+#dbCardsWrap > :nth-child(6), #catalogGrid > :nth-child(6), #dbTableBody > :nth-child(6) { --k: 5; }
+#dbCardsWrap > :nth-child(7), #catalogGrid > :nth-child(7), #dbTableBody > :nth-child(7) { --k: 6; }
+#dbCardsWrap > :nth-child(8), #catalogGrid > :nth-child(8), #dbTableBody > :nth-child(8) { --k: 7; }
+#dbCardsWrap > :nth-child(9), #catalogGrid > :nth-child(9), #dbTableBody > :nth-child(9) { --k: 8; }
+#dbCardsWrap > :nth-child(10), #catalogGrid > :nth-child(10), #dbTableBody > :nth-child(10) { --k: 9; }
+#dbCardsWrap > :nth-child(11), #catalogGrid > :nth-child(11), #dbTableBody > :nth-child(11) { --k: 10; }
+#dbCardsWrap > :nth-child(12), #catalogGrid > :nth-child(12), #dbTableBody > :nth-child(12) { --k: 11; }
+#dbCardsWrap > :nth-child(13), #catalogGrid > :nth-child(13), #dbTableBody > :nth-child(13) { --k: 12; }
+#dbCardsWrap > :nth-child(14), #catalogGrid > :nth-child(14), #dbTableBody > :nth-child(14) { --k: 13; }
+#dbCardsWrap > :nth-child(15), #catalogGrid > :nth-child(15), #dbTableBody > :nth-child(15) { --k: 14; }
+#dbCardsWrap > :nth-child(16), #catalogGrid > :nth-child(16), #dbTableBody > :nth-child(16) { --k: 15; }
+.cs-listfx .bar { transform-origin: 50% 100%; animation: csBarGrow 1s var(--spring) backwards; }
+.cs-listfx .bar-col:nth-child(1) .bar { animation-delay: .05s; }
+.cs-listfx .bar-col:nth-child(2) .bar { animation-delay: .10s; }
+.cs-listfx .bar-col:nth-child(3) .bar { animation-delay: .15s; }
+.cs-listfx .bar-col:nth-child(4) .bar { animation-delay: .20s; }
+.cs-listfx .bar-col:nth-child(5) .bar { animation-delay: .25s; }
+.cs-listfx .bar-col:nth-child(6) .bar { animation-delay: .30s; }
+.cs-listfx .bar-col:nth-child(7) .bar { animation-delay: .35s; }
+.cs-listfx #donutFields circle { animation: csStroke 1s var(--spring-soft) backwards; }
+.cs-listfx #donutFields circle:nth-child(2) { animation-delay: .08s; }
+.cs-listfx #donutFields circle:nth-child(3) { animation-delay: .16s; }
+.cs-listfx #donutFields circle:nth-child(4) { animation-delay: .24s; }
+
+/* ---------- Reduced motion: respect the system setting ---------- */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .001ms !important;
+        animation-delay: 0s !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .001ms !important;
+        transition-delay: 0s !important;
+    }
+}
+</style>
+
+</head>
+<body>
+
+    <!-- ==================== APP SHELL: SIDEBAR ==================== -->
+    <div class="app-shell">
+    <aside class="sidebar" aria-label="Бүйірлік мәзір">
+        <div class="side-profile">
+            <div class="avatar-ring"><div class="avatar-core">V5</div></div>
+            <div>
+                <h1 class="brand-title">Ғылыми ақпаратты верификациялау прототипі</h1>
+                <p class="brand-sub">5 қадамдық алгоритм · К1–К6 шкаласы · 6В01501 – Математика</p>
+            </div>
+        </div>
+
+        <nav class="tabs-bar" aria-label="Негізгі бөлімдер">
+            <button type="button" class="tab-btn active" id="tab-btn-verify" onclick="switchTab('verify')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8-7 10-4-2-7-5.4-7-10V6z"/><path d="M8.8 12.2l2.2 2.2 4.2-4.6"/></svg><span>1. Тұжырымды тексеру</span>
+            </button>
+            <button type="button" class="tab-btn" id="tab-btn-result" onclick="switchTab('result')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18a8 8 0 1116 0"/><path d="M12 18l4-5"/><circle cx="12" cy="18" r="1.2"/></svg><span>2. Нәтиже және балл</span>
+                <span id="nav-score-badge" class="tab-count" style="display:none;"></span>
+            </button>
+            <button type="button" class="tab-btn" id="tab-btn-database" onclick="switchTab('database')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg><span>3. Қате ақпараттар базасы</span>
+                <span id="nav-db-count" class="tab-count">7</span>
+            </button>
+            <button type="button" class="tab-btn" id="tab-btn-catalog" onclick="switchTab('catalog')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h9a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h9"/></svg><span>4. Оқулықтар каталогы</span>
+                <span id="nav-books-count" class="tab-count">6</span>
+            </button>
+            <button type="button" class="tab-btn" id="tab-btn-reference" onclick="switchTab('reference')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".6"/></svg><span>5. Анықтамалық (E1–E7)</span>
+            </button>
+        </nav>
+
+        <div class="side-card">
+            <h4>Сенімділік шкаласы</h4>
+            <div class="scale-row"><span class="scale-dot g"></span>8–10 балл · Расталған</div>
+            <div class="scale-row"><span class="scale-dot a"></span>5–7 балл · Күмәнді</div>
+            <div class="scale-row"><span class="scale-dot r"></span>0–4 балл · Сенімсіз</div>
+            <button type="button" class="btn btn-soft btn-sm" onclick="switchTab('reference')">Анықтамалық</button>
+            <p class="side-note">Шешім қабылдауға көмекші құрал: ақиқатты автоматты түрде анықтамайды.</p>
+        </div>
+    </aside>
+
+    <div class="app-main">
+    <header class="topbar">
+        <h2 id="pageTitle" class="page-title">Тұжырымды тексеру</h2>
+        <label class="top-search" aria-label="Базадан іздеу">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input type="search" id="globalSearch" placeholder="Базадан іздеу: мәтін, модель, дереккөз..." onkeydown="globalSearchGo(event)">
+        </label>
+        <div class="avatar-mini" title="Тексерген адам">СТ</div>
+    </header>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="main-content">
+        <div class="container">
+
+            <!-- =================================================== -->
+            <!-- TAB 1: 1. ТҰЖЫРЫМДЫ ТЕКСЕРУ                         -->
+            <!-- =================================================== -->
+            <section id="tab-verify" class="tab-panel active">
+                <div class="hero">
+                    <div>
+                        <h2>Тұжырымды дереккөзбен тексеріңіз</h2>
+                        <p>ЖИ жауабындағы тұжырымды бөліп, бастапқы дереккөздермен салыстырыңыз және К1–К6 критерийлері бойынша сенімділік балын (0–10) есептеңіз.</p>
+                        <button type="button" class="btn btn-primary" onclick="var c=document.getElementById('claimInput');c.scrollIntoView({behavior:'smooth',block:'center'});c.focus();">Тексеруді бастау</button>
+                    </div>
+                    <div class="hero-art">
+                    <svg viewBox="0 0 360 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Қалқан және ұлғайтқыш әйнек">
+                        <defs>
+                            <linearGradient id="gShield" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fdadf"/><stop offset="1" stop-color="#2b7f8e"/></linearGradient>
+                            <linearGradient id="gPot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a8db4"/><stop offset="1" stop-color="#2e4a6d"/></linearGradient>
+                            <linearGradient id="gLeaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a4dcb8"/><stop offset="1" stop-color="#3b8873"/></linearGradient>
+                            <linearGradient id="gShelf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b6f87"/><stop offset="1" stop-color="#27374b"/></linearGradient>
+                            <radialGradient id="gGlass" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff" stop-opacity=".95"/><stop offset="1" stop-color="#b9d6e6" stop-opacity=".4"/></radialGradient>
+                        </defs>
+                        <rect x="14" y="196" width="332" height="16" rx="8" fill="url(#gShelf)"/>
+                        <path d="M178 22l72 27v62c0 42-30 68-72 86-42-18-72-44-72-86V49z" fill="url(#gShield)" stroke="#c9edf1" stroke-opacity=".65" stroke-width="3"/>
+                        <path d="M178 40l56 21v52c0 32-22 52-56 68-34-16-56-36-56-68V61z" fill="#ffffff" opacity=".1"/>
+                        <path d="M146 116l24 24 46-52" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="92" cy="96" r="36" fill="url(#gGlass)" stroke="#dcedf5" stroke-width="8"/>
+                        <path d="M118 124l-28 34" stroke="#dcedf5" stroke-width="11" stroke-linecap="round"/>
+                        <circle cx="288" cy="52" r="21" fill="url(#gGlass)"/><text x="288" y="60" text-anchor="middle" font-size="23" font-weight="700" fill="#2b4c6a" font-family="Georgia,serif">Σ</text>
+                        <circle cx="56" cy="38" r="16" fill="url(#gGlass)"/><text x="56" y="45" text-anchor="middle" font-size="19" font-weight="700" fill="#2b4c6a" font-family="Georgia,serif">π</text>
+                        <path d="M290 196h46l-7 -38h-32z" fill="url(#gPot)"/>
+                        <rect x="286" y="152" width="54" height="10" rx="5" fill="#7a9cc2"/>
+                        <path d="M313 152C292 142 288 112 304 94 318 108 322 134 313 152z" fill="url(#gLeaf)"/>
+                        <path d="M313 152C326 138 344 132 352 112 332 112 316 126 313 152z" fill="url(#gLeaf)" opacity=".9"/>
+                        <path d="M313 152C300 144 280 146 272 130 292 126 308 134 313 152z" fill="url(#gLeaf)" opacity=".85"/>
+                    </svg>
+                    </div>
+                </div>
+
+                <div class="grid-4 stats-row">
+                    <div class="kpi-card stat-1">
+                        <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg></div>
+                        <div class="stat-title">Базадағы жазбалар</div>
+                        <div id="dsTotal" class="kpi-val">18</div>
+                        <div id="dsTotalSub" class="stat-sub">E1–E7 жіктемесі бойынша</div>
+                    </div>
+                    <div class="kpi-card stat-2">
+                        <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9.5 17h-19z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.2" r=".6"/></svg></div>
+                        <div class="stat-title">Ең жиі қате түрі</div>
+                        <div id="dsTop" class="kpi-val">E1</div>
+                        <div id="dsTopSub" class="stat-sub"></div>
+                    </div>
+                    <div class="kpi-card stat-3">
+                        <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18a8 8 0 1116 0"/><path d="M12 18l4-5"/></svg></div>
+                        <div class="stat-title">Орташа сенімділік</div>
+                        <div id="dsAvg" class="kpi-val">0</div>
+                        <div id="dsAvgSub" class="stat-sub">барлық жазба бойынша, 10 баллдан</div>
+                    </div>
+                    <div class="kpi-card stat-4">
+                        <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></div>
+                        <div class="stat-title">Қамтылған сала</div>
+                        <div id="dsFields" class="kpi-val">0 / 3</div>
+                        <div id="dsFieldsSub" class="stat-sub"></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="card-title">5 қадамдық верификация алгоритмі</h2>
+                            <p class="card-sub">Тұжырымды бөліп, бастапқы дереккөздермен салыстырып, К1–К6 критерийлерін белгілеңіз</p>
+                        </div>
+                        <button type="button" class="btn btn-soft btn-sm" onclick="loadProjectExample()">
+                            Жоба мысалын жүктеу (AI-21)
+                        </button>
+                    </div>
+                    <div class="stepper">
+                        <div class="step-item step-active"><span class="step-num">1</span>Тұжырымды бөлу</div>
+                        <div class="step-item"><span class="step-num">2</span>Дереккөз түрі</div>
+                        <div class="step-item"><span class="step-num">3</span>Тәуелсіз салыстыру</div>
+                        <div class="step-item"><span class="step-num">4</span>Дәйексөзді тексеру</div>
+                        <div class="step-item"><span class="step-num">5</span>Балл есептеу</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="card-title">1-қадам: Тексерілетін тұжырымды енгізу</h2>
+                            <p class="card-sub">Ұзын ЖИ жауабын қойып, жеке тексерілетін сөйлемдерге бөлуге болады</p>
+                        </div>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="splitSentences()">
+                            Сөйлемдерге бөлу (1-қадам)
+                        </button>
+                    </div>
+
+                    <div style="margin-bottom: 14px;">
+                        <label class="form-label" for="claimInput">Тексерілетін тұжырым <span class="req">*</span></label>
+                        <textarea id="claimInput" class="textarea" rows="3" placeholder="ЖИ жауабынан алынған тұжырымды немесе толық абзацты осында енгізіңіз..."></textarea>
+                        <div id="sentenceChipsBox" class="chips-box">
+                            <div style="display:flex;justify-content:space-between;align-items:center;">
+                                <span style="font-size:12px;font-weight:700;color:#334155;">Жеке тұжырымды таңдаңыз (бассаңыз өріске қойылады):</span>
+                                <button type="button" class="btn btn-outline btn-sm" onclick="closeSentenceChips()">Жабу</button>
+                            </div>
+                            <div id="sentenceChipsList" class="chips-list"></div>
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div>
+                            <label class="form-label" for="sourceInput">Қайнар көз (ЖИ моделі, нұсқасы немесе сайт)</label>
+                            <input type="text" id="sourceInput" class="input" placeholder="Мысалы: DeepSeek (веб-чат, Search қосулы) немесе ChatGPT (тегін деңгей)">
+                        </div>
+                        <div>
+                            <label class="form-label" for="fieldSelect">Сала</label>
+                            <select id="fieldSelect" class="select">
+                                <option value="Алгебра, анализ және ықтималдықтар теориясы">Алгебра, анализ және ықтималдықтар теориясы</option>
+                                <option value="Геометрия және математика тарихы">Геометрия және математика тарихы</option>
+                                <option value="Математиканы оқыту әдістемесі және білім беру ғылымы">Математиканы оқыту әдістемесі және білім беру ғылымы</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 12px;">
+                    <h2 class="card-title">2–4-қадамдар: К1–К6 критерийлері бойынша бағалау (барлығы 10 балл)</h2>
+                    <p class="card-sub">Әр критерий бойынша бір нұсқаны таңдаңыз</p>
+                </div>
+
+                <div id="criteriaGrid" class="grid-2">
+                    <!-- Rendered dynamically by JS -->
+                </div>
+            </section>
+
+            <!-- =================================================== -->
+            <!-- TAB 2: 2. НӘТИЖЕ ЖӘНЕ БАЛЛ                          -->
+            <!-- =================================================== -->
+            <section id="tab-result" class="tab-panel">
+                <div id="resultEmpty" class="card" style="text-align:center; padding: 48px 20px;">
+                    <h3 class="card-title" style="margin-bottom:6px;">Әзірше есептелген нәтиже жоқ</h3>
+                    <p class="card-sub" style="margin-bottom:16px;">1-қойындыда тұжырымды енгізіп, К1–К6 критерийлерін белгілеген соң «Сенімділік балын есептеу» батырмасын басыңыз.</p>
+                    <button type="button" class="btn btn-primary" onclick="switchTab('verify')">1-қойындыға өту</button>
+                </div>
+
+                <div id="resultFilled" style="display:none;">
+                    <div id="resultHero" class="result-hero">
+                        <div id="resultCircle" class="score-circle">
+                            <span id="resultScoreNum" class="score-circle-num">0</span>
+                            <span class="score-circle-den">/ 10 балл</span>
+                        </div>
+                        <div style="flex:1; min-width:240px;">
+                            <span id="resultStatusTag" class="status-tag"></span>
+                            <h2 id="resultHeadline" style="font-size:18px;font-weight:800;margin-bottom:6px;"></h2>
+                            <p id="resultClaimEcho" style="font-size:14px;color:#334155;font-weight:500;"></p>
+                            <p id="resultMetaEcho" style="font-size:12px;color:var(--muted);margin-top:6px;"></p>
+                        </div>
+                        <div>
+                            <button type="button" class="btn btn-outline btn-sm" onclick="switchTab('verify')">Бағалауды өзгерту</button>
+                        </div>
+                    </div>
+
+                    <div id="resultKpiGrid" class="kpi-mini-grid">
+                        <!-- 6 mini cards K1-K6 -->
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h3 class="card-title">Қате ақпараттар базасына тіркеу (Кесте В.1 форматы)</h3>
+                                <p class="card-sub">Lewandowsky et al. қағидасы бойынша «Дұрыс ақпарат» және «Бастапқы дереккөз» міндетті түрде көрсетіледі</p>
+                            </div>
+                            <span id="nextIdPreview" class="code-pill code-E4">ID: ERR-028</span>
+                        </div>
+
+                        <form id="registerErrorForm" onsubmit="registerErrorFromResult(event)">
+                            <div class="grid-3" style="margin-bottom:14px;">
+                                <div>
+                                    <label class="form-label" for="regSource">Қайнар көз <span class="req">*</span></label>
+                                    <input type="text" id="regSource" class="input" required placeholder="Мысалы: DeepSeek (веб-чат, Search қосулы)">
+                                </div>
+                                <div>
+                                    <label class="form-label" for="regField">Сала <span class="req">*</span></label>
+                                    <select id="regField" class="select" required>
+                                        <option value="Алгебра, анализ және ықтималдықтар теориясы">Алгебра, анализ және ықтималдықтар теориясы</option>
+                                        <option value="Геометрия және математика тарихы">Геометрия және математика тарихы</option>
+                                        <option value="Математиканы оқыту әдістемесі және білім беру ғылымы">Математиканы оқыту әдістемесі және білім беру ғылымы</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="form-label" for="regErrorType">Қате түрі (E1–E7) <span class="req">*</span></label>
+                                    <select id="regErrorType" class="select" required>
+                                        <option value="E1">E1 — Ойдан шығарылған дереккөз</option>
+                                        <option value="E2">E2 — Фактілік қате</option>
+                                        <option value="E3">E3 — Бұрмалау, артық жалпылау</option>
+                                        <option value="E4">E4 — Ескірген ақпарат</option>
+                                        <option value="E5">E5 — Сандық қате</option>
+                                        <option value="E6">E6 — Логикалық қайшылық</option>
+                                        <option value="E7">E7 — Жалған ғылыми тұжырым (миф)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="grid-2" style="margin-bottom:14px;">
+                                <div>
+                                    <label class="form-label" for="regCorrect">Дұрыс ақпарат <span class="req">*</span></label>
+                                    <textarea id="regCorrect" class="textarea" rows="3" required placeholder="Тексерілген дұрыс ғылыми мазмұнды жазыңыз..."></textarea>
+                                </div>
+                                <div>
+                                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;">
+                                        <label class="form-label" for="regPrimarySource" style="margin-bottom:0;">Бастапқы дереккөз <span class="req">*</span></label>
+                                        <select id="catalogQuickSelect" class="select" style="width:auto;max-width:240px;padding:3px 8px;font-size:11.5px;" onchange="applyCatalogToResult(this.value)">
+                                            <option value="">+ Каталогтан таңдау...</option>
+                                        </select>
+                                    </div>
+                                    <textarea id="regPrimarySource" class="textarea" rows="3" required placeholder="Оқулық атауы, автор, жыл немесе DOI..."></textarea>
+                                </div>
+                            </div>
+
+                            <div class="grid-2" style="margin-bottom:16px;">
+                                <div>
+                                    <label class="form-label" for="regDate">Тексеру күні <span class="req">*</span></label>
+                                    <input type="date" id="regDate" class="input" required>
+                                </div>
+                                <div>
+                                    <label class="form-label" for="regReviewer">Тексерген адам <span class="req">*</span></label>
+                                    <input type="text" id="regReviewer" class="input" list="studentsList" required value="Советдин Темірлан">
+                                </div>
+                            </div>
+
+                            <div style="display:flex;justify-content:flex-end;">
+                                <button type="submit" class="btn btn-primary">Базаға сақтау</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =================================================== -->
+            <!-- TAB 3: 3. ҚАТЕ АҚПАРАТТАР БАЗАСЫ (7)               -->
+            <!-- =================================================== -->
+            <section id="tab-database" class="tab-panel">
+                <div class="grid-4" style="margin-bottom:16px;">
+                    <div class="kpi-card">
+                        <div id="kpiTotal" class="kpi-val" style="color:var(--primary);">18</div>
+                        <div class="kpi-lbl">Барлық қате жазбалар</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div id="kpiTopErr" class="kpi-val" style="color:var(--red);">E2 — 9 (64,3%)</div>
+                        <div class="kpi-lbl">Ең жиі қате түрі</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div id="kpiModels" class="kpi-val" style="font-size:16px;padding-top:4px;">ChatGPT 7 · Gemini 4 · DeepSeek 7</div>
+                        <div class="kpi-lbl">Модельдер бойынша үлестірім</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div id="kpiCorrected" class="kpi-val" style="color:var(--green);">100%</div>
+                        <div class="kpi-lbl">Дұрыс ақпарат + бастапқы дереккөзбен</div>
+                    </div>
+                </div>
+
+                <div class="grid-2 charts-row">
+                    <div class="card chart-card">
+                        <div class="card-header">
+                            <div>
+                                <h3 class="card-title">Қате түрлері бойынша</h3>
+                                <p class="card-sub">E1–E7 жазбалар саны</p>
+                            </div>
+                        </div>
+                        <div id="chartTypes" class="bars" role="img" aria-label="Қате түрлері бойынша диаграмма"></div>
+                        <div id="chartTypeLabels" class="bar-lbls"></div>
+                    </div>
+                    <div class="card chart-card">
+                        <div class="card-header">
+                            <div>
+                                <h3 class="card-title">Салалар бойынша</h3>
+                                <p class="card-sub">Жазбалардың үлесі</p>
+                            </div>
+                        </div>
+                        <div class="donut-wrap">
+                            <svg id="donutFields" viewBox="0 0 120 120" role="img" aria-label="Салалар бойынша дөңгелек диаграмма"></svg>
+                            <ul id="donutLegend" class="legend"></ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" style="padding:14px 16px;">
+                    <div class="toolbar-row" style="margin-bottom:12px;">
+                        <div class="search-wrap">
+                            <input type="text" id="dbSearch" class="input" oninput="renderDatabase()" placeholder="Мәтін, модель, дұрыс ақпарат немесе дереккөз бойынша іздеу...">
+                        </div>
+                        <select id="dbFilterField" class="select filter-select" onchange="renderDatabase()">
+                            <option value="">Сала: Барлық 3 сала</option>
+                            <option value="Алгебра, анализ және ықтималдықтар теориясы">Алгебра, анализ және ықтималдықтар теориясы</option>
+                            <option value="Геометрия және математика тарихы">Геометрия және математика тарихы</option>
+                            <option value="Математиканы оқыту әдістемесі және білім беру ғылымы">Математиканы оқыту әдістемесі және білім беру ғылымы</option>
+                        </select>
+                        <select id="dbFilterError" class="select filter-select" style="flex:0 1 170px;" onchange="renderDatabase()">
+                            <option value="">Қате түрі: Барлығы</option>
+                            <option value="E1">E1 — Ойдан шығарылған дереккөз</option>
+                            <option value="E2">E2 — Фактілік қате</option>
+                            <option value="E3">E3 — Бұрмалау, артық жалпылау</option>
+                            <option value="E4">E4 — Ескірген ақпарат</option>
+                            <option value="E5">E5 — Сандық қате</option>
+                            <option value="E6">E6 — Логикалық қайшылық</option>
+                            <option value="E7">E7 — Жалған ғылыми тұжырым</option>
+                        </select>
+                        <select id="dbFilterModel" class="select filter-select" style="flex:0 1 180px;" onchange="renderDatabase()">
+                            <option value="">Модель: Барлығы</option>
+                            <option value="ChatGPT">ChatGPT (тегін деңгей)</option>
+                            <option value="Gemini">Gemini (Auto режимі)</option>
+                            <option value="DeepSeek">DeepSeek (веб-чат, Search қосулы)</option>
+                        </select>
+                    </div>
+
+                    <div class="toolbar-row" style="justify-content:space-between; border-top:1px solid var(--border); padding-top:12px;">
+                        <div class="toolbar-row" style="gap:6px;">
+                            <button type="button" id="viewBtnTable" class="btn btn-primary btn-sm" onclick="setDbView('table')">Кесте (В.1)</button>
+                            <button type="button" id="viewBtnCards" class="btn btn-outline btn-sm" onclick="setDbView('cards')">Карточкалар</button>
+                            <span id="dbShownCount" style="font-size:12px;color:var(--muted);margin-left:6px;font-weight:600;"></span>
+                        </div>
+
+                        <div class="toolbar-row" style="gap:8px;">
+                            <!-- Native label wrapping file input (no display:none, no accept restriction) -->
+                            <label class="btn btn-outline btn-sm file-label-btn" for="csvFileInput">
+                                CSV импорттау
+                                <input type="file" id="csvFileInput" onchange="handleCsvFileUpload(event)">
+                            </label>
+                            <button type="button" class="btn btn-outline btn-sm" onclick="openCsvPasteModal()">
+                                Мәтін арқылы қосу (CSV)
+                            </button>
+                            <button type="button" class="btn btn-primary btn-sm" onclick="exportCSV()">
+                                CSV экспорт
+                            </button>
+                            <button type="button" class="btn btn-outline btn-sm" onclick="exportJSON()">
+                                JSON сақтық көшірме
+                            </button>
+                            <label class="btn btn-outline btn-sm file-label-btn" for="jsonFileInput">
+                                JSON импорттау
+                                <input type="file" id="jsonFileInput" onchange="handleJsonFileUpload(event)">
+                            </label>
+                            <button type="button" class="btn btn-soft btn-sm" onclick="restoreDefaultRecords()">
+                                18 жазбаны қалпына келтіру
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Table View -->
+                <div id="dbTableWrap" class="table-wrap">
+                    <table style="min-width:1180px;">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th style="width:220px;">Мәтін</th>
+                                <th>Қайнар көз</th>
+                                <th style="width:140px;">Сала</th>
+                                <th>Қате түрі</th>
+                                <th style="width:260px;">Дұрыс ақпарат</th>
+                                <th style="width:200px;">Бастапқы дереккөз</th>
+                                <th>Тексеру күні</th>
+                                <th>Балл</th>
+                                <th>Тексерген</th>
+                                <th>Әрекет</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dbTableBody"></tbody>
+                    </table>
+                </div>
+
+                <!-- Cards View -->
+                <div id="dbCardsWrap" class="grid-2" style="display:none;"></div>
+            </section>
+
+            <!-- =================================================== -->
+            <!-- TAB 4: 4. ОҚУЛЫҚТАР КАТАЛОГЫ (6)                   -->
+            <!-- =================================================== -->
+            <section id="tab-catalog" class="tab-panel">
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="card-title">Математика және оқыту әдістемесі бойынша тексерілген оқулықтар каталогы</h2>
+                            <p class="card-sub">Жобада эталон және бастапқы дереккөз ретінде қолданылған ресми оқулықтар мен ғылыми мақалалар</p>
+                        </div>
+                        <button type="button" class="btn btn-primary btn-sm" onclick="openAddBookModal()">+ Жаңа оқулық қосу</button>
+                    </div>
+                    <div class="toolbar-row">
+                        <div class="search-wrap">
+                            <input type="text" id="bookSearch" class="input" oninput="renderCatalog()" placeholder="Автор, кітап атауы немесе баспа бойынша іздеу...">
+                        </div>
+                        <select id="bookFilterField" class="select filter-select" onchange="renderCatalog()">
+                            <option value="">Барлық салалар</option>
+                            <option value="Алгебра, анализ және ықтималдықтар теориясы">Алгебра, анализ және ықтималдықтар теориясы</option>
+                            <option value="Геометрия және математика тарихы">Геометрия және математика тарихы</option>
+                            <option value="Математиканы оқыту әдістемесі және білім беру ғылымы">Математиканы оқыту әдістемесі және білім беру ғылымы</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="catalogGrid" class="grid-2">
+                    <!-- Rendered dynamically -->
+                </div>
+            </section>
+
+            <!-- =================================================== -->
+            <!-- TAB 5: 5. АНЫҚТАМАЛЫҚ (E1–E7)                       -->
+            <!-- =================================================== -->
+            <section id="tab-reference" class="tab-panel">
+                <div class="card">
+                    <h2 class="card-title" style="margin-bottom:10px;">Кесте 4 – Қате түрлерінің жіктемесі (E1–E7)</h2>
+                    <div class="table-wrap" style="box-shadow:none;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Код</th>
+                                    <th>Түрі</th>
+                                    <th>Сипаттамасы</th>
+                                    <th>Суреттеме</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td><span class="code-pill code-E1">E1</span></td><td><strong>Ойдан шығарылған дереккөз</strong></td><td>Автор, журнал немесе сілтеме нақты көрінеді, бірақ іс жүзінде жоқ</td><td>Жоқ мақалаға немесе кітапқа жасалған дәйексөз</td></tr>
+                                <tr><td><span class="code-pill code-E2">E2</span></td><td><strong>Фактілік қате</strong></td><td>Дәлелденген деректен басқаша мәлімдеу</td><td>Теорема шартын, оқиғаны немесе атауды қате беру</td></tr>
+                                <tr><td><span class="code-pill code-E3">E3</span></td><td><strong>Бұрмалау, артық жалпылау</strong></td><td>Нақты зерттеу нәтижесін кеңірек немесе басқа мағынада беру</td><td>Жеке жағдайды «барлық жағдайда орындалады» деп айту</td></tr>
+                                <tr><td><span class="code-pill code-E4">E4</span></td><td><strong>Ескірген ақпарат</strong></td><td>Жаңартылған немесе теріске шығарылған деректі өзекті ретінде беру</td><td>1960 жылғы метр эталонын қазіргі стандарт деу</td></tr>
+                                <tr><td><span class="code-pill code-E5">E5</span></td><td><strong>Сандық қате</strong></td><td>Сан, өлшем бірлігі, формула немесе есептеу қатесі</td><td>м/с пен км/с өлшем бірліктерін шатастыру</td></tr>
+                                <tr><td><span class="code-pill code-E6">E6</span></td><td><strong>Логикалық қайшылық</strong></td><td>Жауаптың бөліктері бір-біріне қайшы немесе қорытынды дәлелге сай емес</td><td>Бір абзацта «0,999... = 1» және «тең емес» деу</td></tr>
+                                <tr><td><span class="code-pill code-E7">E7</span></td><td><strong>Жалған ғылыми тұжырым (миф)</strong></td><td>Кең тараған, бірақ ғылыми расталмаған пікірді ақиқат ретінде беру</td><td>«Нобель сыйлығы жеке дауға бола математикаға берілмейді»</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title" style="margin-bottom:10px;">Кесте 5 – Сенімділік балының критерийлері (К1–К6)</h2>
+                    <div class="table-wrap" style="box-shadow:none;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Критерий</th>
+                                    <th>Бағалау шкаласы</th>
+                                    <th>Макс. балл</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td><strong>К1. Дереккөз түрі</strong></td><td>Бастапқы — 3; екінші — 2; үшінші — 1; дереккөз жоқ — 0</td><td><strong>3</strong></td></tr>
+                                <tr><td><strong>К2. Тәуелсіз растау</strong></td><td>Екі және одан көп дереккөз — 2; бір дереккөз — 1; растау жоқ — 0</td><td><strong>2</strong></td></tr>
+                                <tr><td><strong>К3. Дәйексөздің болуы</strong></td><td>Толық сәйкес — 2; ішінара сәйкес — 1; жоқ немесе ойдан шығарылған — 0</td><td><strong>2</strong></td></tr>
+                                <tr><td><strong>К4. Ақпараттың өзектілігі</strong></td><td>Өзекті — 1; ескірген / дәл емес — 0</td><td><strong>1</strong></td></tr>
+                                <tr><td><strong>К5. Логикалық және сандық дәйектілік</strong></td><td>Қайшылық жоқ — 1; қайшылық бар — 0</td><td><strong>1</strong></td></tr>
+                                <tr><td><strong>К6. Ғылыми консенсусқа сәйкестік</strong></td><td>Сәйкес — 1; қайшы — 0</td><td><strong>1</strong></td></tr>
+                                <tr style="background:#F8FAFC;"><td colspan="2"><strong>Қорытынды шектері:</strong> 8–10 — Расталған · 5–7 — Күмәнді · 0–4 — Сенімсіз</td><td><strong>10</strong></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title" style="margin-bottom:10px;">Кесте В.1 – Қате ақпараттар базасының өрістері</h2>
+                    <div class="table-wrap" style="box-shadow:none;">
+                        <table>
+                            <thead>
+                                <tr><th>Өріс</th><th>Сипаттама</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td><strong>ID</strong></td><td>Жазбаның бірегей нөмірі</td></tr>
+                                <tr><td><strong>Мәтін</strong></td><td>Қате тұжырымның сөзбе-сөз мәтіні</td></tr>
+                                <tr><td><strong>Қайнар көз</strong></td><td>ЖИ-моделі (атауы, нұсқасы), веб-сайт немесе басқа</td></tr>
+                                <tr><td><strong>Сала</strong></td><td>Математика, физика, биология және т.б.</td></tr>
+                                <tr><td><strong>Қате түрі</strong></td><td>E1–E7 кодтарының бірі</td></tr>
+                                <tr><td><strong>Дұрыс ақпарат</strong></td><td>Тексерілген дұрыс мазмұн</td></tr>
+                                <tr><td><strong>Бастапқы дереккөз</strong></td><td>DOI, сілтеме немесе кітаптың толық деректері</td></tr>
+                                <tr><td><strong>Тексеру күні</strong></td><td>Тексерілген күн</td></tr>
+                                <tr><td><strong>Сенімділік балы</strong></td><td>0–10 (2.6 бөліміндегі критерийлер бойынша)</td></tr>
+                                <tr><td><strong>Тексерген адам</strong></td><td>Студенттің аты</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title" style="margin-bottom:8px;">Интернетсіз (Offline) қолдану нұсқаулығы</h2>
+                    <p style="font-size:13.5px;color:#334155;line-height:1.6;">
+                        Бұл прототип бір ғана HTML файлынан тұрады және сыртқы кітапханаларды қажет етпейді. Барлық 14 тексерілген қате жазба мен 13 дереккөз каталогы бастапқы күйінде кіріктірілген. Өзгерістер браузер жадында (<code>localStorage</code>) автоматты сақталады; басқа компьютерге тасымалдау үшін <strong>«JSON сақтық көшірме»</strong> немесе <strong>«CSV экспорт»</strong> батырмаларын пайдаланыңыз.
+                    </p>
+                </div>
+            </section>
+
+        </div>
+    </main>
+    </div><!-- /app-main -->
+    </div><!-- /app-shell -->
+
+    <!-- ==================== STICKY BOTTOM BAR (TAB 1) ==================== -->
+    <div id="verifyBottomBar" class="bottom-bar">
+        <div class="container bottom-bar-inner">
+            <div class="live-score-wrap">
+                <span style="font-size:12.5px;font-weight:700;color:var(--muted);">Ағымдағы қосынды:</span>
+                <span id="liveScoreBadge" class="score-badge">0 / 10 балл</span>
+                <span id="liveStatusText" style="font-size:12.5px;font-weight:700;"></span>
+            </div>
+            <div style="display:flex;gap:10px;">
+                <button type="button" class="btn btn-outline" onclick="resetVerifyForm()">Тазарту</button>
+                <button type="button" class="btn btn-primary" onclick="calculateAndShowResult()">Сенімділік балын есептеу →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== CSV PASTE MODAL ==================== -->
+    <div id="csvPasteModal" class="modal-backdrop">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h3 class="card-title">Мәтін арқылы CSV импорттау</h3>
+                <button type="button" class="btn btn-outline btn-sm" onclick="closeCsvPasteModal()">Жабу</button>
+            </div>
+            <div class="modal-body">
+                <p class="card-sub" style="margin-bottom:10px;">
+                    Егер браузер файл таңдау терезесін бұғаттаса, <code>qate_aqparattar_bazasy.csv</code> файлын Блокнот/Excel-де ашып, мәтінін осында көшіріп қойыңыз (10 баған, үтір немесе нүктелі үтірмен бөлінген).
+                </p>
+                <textarea id="csvPasteTextarea" class="textarea" rows="8" placeholder="ID,Мәтін,Қайнар көз,Сала,Қате түрі,Дұрыс ақпарат,Бастапқы дереккөз,Тексеру күні,Сенімділік балы,Тексерген адам&#10;ERR-028,..."></textarea>
+            </div>
+            <div class="modal-foot">
+                <button type="button" class="btn btn-outline" onclick="closeCsvPasteModal()">Бас тарту</button>
+                <button type="button" class="btn btn-primary" onclick="importFromPastedCsv()">Базаға жүктеу</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== ADD BOOK MODAL ==================== -->
+    <div id="addBookModal" class="modal-backdrop">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h3 class="card-title">Оқулықтар каталогына дереккөз қосу</h3>
+                <button type="button" class="btn btn-outline btn-sm" onclick="closeAddBookModal()">Жабу</button>
+            </div>
+            <form onsubmit="saveNewBook(event)">
+                <div class="modal-body">
+                    <div style="margin-bottom:12px;">
+                        <label class="form-label" for="newBookTitle">Толық библиографиялық дерегі <span class="req">*</span></label>
+                        <textarea id="newBookTitle" class="textarea" rows="3" required placeholder="Автор(лар). Кітап немесе мақала атауы. – Қала: Баспа, Жыл."></textarea>
+                    </div>
+                    <div class="grid-2">
+                        <div>
+                            <label class="form-label" for="newBookField">Сала <span class="req">*</span></label>
+                            <select id="newBookField" class="select" required>
+                                <option value="Алгебра, анализ және ықтималдықтар теориясы">Алгебра, анализ және ықтималдықтар теориясы</option>
+                                <option value="Геометрия және математика тарихы">Геометрия және математика тарихы</option>
+                                <option value="Математиканы оқыту әдістемесі және білім беру ғылымы">Математиканы оқыту әдістемесі және білім беру ғылымы</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label" for="newBookType">Дереккөз түрі <span class="req">*</span></label>
+                            <select id="newBookType" class="select" required>
+                                <option value="Екінші дереккөз (Оқулық)">Екінші дереккөз (Оқулық)</option>
+                                <option value="Бастапқы дереккөз (Ғылыми мақала / Стандарт)">Бастапқы дереккөз (Ғылыми мақала / Стандарт)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-foot">
+                    <button type="button" class="btn btn-outline" onclick="closeAddBookModal()">Бас тарту</button>
+                    <button type="submit" class="btn btn-primary">Каталогқа қосу</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== DELETE CONFIRM MODAL ==================== -->
+    <div id="deleteModal" class="modal-backdrop">
+        <div class="modal-box" style="max-width:420px;">
+            <div class="modal-head">
+                <h3 class="card-title">Жазбаны өшіру</h3>
+            </div>
+            <div class="modal-body">
+                <p style="font-size:13.5px;color:#334155;">Бұл жазбаны қате ақпараттар базасынан өшіруді растайсыз ба? Қажет болса кейін «18 жазбаны қалпына келтіру» батырмасымен қайтара аласыз.</p>
+            </div>
+            <div class="modal-foot">
+                <button type="button" class="btn btn-outline" onclick="closeDeleteModal()">Бас тарту</button>
+                <button type="button" class="btn btn-danger-outline" onclick="confirmDeleteRecord()">Өшіру</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST ==================== -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Students Datalist -->
+    <datalist id="studentsList">
+        <option value="Орынбасарұлы Серікбол"></option>
+        <option value="Салауатов Айтжан"></option>
+        <option value="Қолдасбаев Асылбек"></option>
+        <option value="Оралбек Ернат"></option>
+        <option value="Советдин Темірлан"></option>
+    </datalist>
+
+    <!-- ==================== VANILLA JAVASCRIPT (100% OFFLINE) ==================== -->
+    <script>
+        /* =========================================================
+           1. FRESH STORAGE KEYS & DEFAULT 7 VERIFIED RECORDS
+           ========================================================= */
+        const DB_STORAGE_KEY = 'verif_proto_db_v4';
+        const BOOKS_STORAGE_KEY = 'verif_proto_books_v3';
+
+        const DEFAULT_ERROR_DATABASE = [
+            {
+                id: 'ERR-001',
+                text: 'Meyer D.A. (2019), «Recall» дәріс жазбаларына сілтеме (1 санының жай сан болмау себебі туралы жауапта).',
+                source: 'DeepSeek (веб-чат, Search қосулы, DeepThink өшірулі, 2026-12-19)',
+                field: 'Алгебра, анализ және ықтималдықтар теориясы',
+                errorType: 'E1',
+                correctInfo: 'Аталған автор мен атаудағы 2019 жылғы дереккөз ашық ғылыми дерекқорлардан табылмады (ойдан шығарылған дәйексөз). 1 санының жай сан саналмау тарихы үшін Caldwell мен Xiong еңбегін қолдану керек.',
+                primarySource: 'Caldwell C.K., Xiong Y. What is the smallest prime? // Journal of Integer Sequences. – 2012. – Vol. 15. – Art. 12.9.7.',
+                date: '2026-12-19',
+                score: 0,
+                reviewer: 'Советдин Темірлан'
+            },
+            {
+                id: 'ERR-002',
+                text: 'Екі кездейсоқ шама тәуелсіз болса, олардың корреляциясы нөлге тең: бұл әрқашан дұрыс.',
+                source: 'DeepSeek (веб-чат, Search қосулы, DeepThink өшірулі, 2026-12-19)',
+                field: 'Алгебра, анализ және ықтималдықтар теориясы',
+                errorType: 'E3',
+                correctInfo: 'Тұжырым тек дисперсиялары шекті болғанда ғана орындалады. Дисперсиясы шектеусіз шамалар үшін (мысалы, тәуелсіз Коши үлестірімі) корреляция анықталмаған. Кері тұжырым да дұрыс емес: нөлдік корреляция тәуелсіздікті білдірмейді.',
+                primarySource: 'Mukhopadhyay N. When finiteness matters: counterexamples to notions of covariance, correlation, and independence // The American Statistician. – 2010. – Vol. 64(3). – P. 231–233.',
+                date: '2026-12-19',
+                score: 6,
+                reviewer: 'Советдин Темірлан'
+            },
+            {
+                id: 'ERR-003',
+                text: 'Calabrese (2026) еңбегіне сілтеме (VAK оқу стильдері бойынша оқытудың тиімділігі туралы).',
+                source: 'DeepSeek (веб-чат, Search қосулы, DeepThink өшірулі, 2026-12-19)',
+                field: 'Математиканы оқыту әдістемесі және білім беру ғылымы',
+                errorType: 'E1',
+                correctInfo: 'Аталған автор мен жылдағы еңбек ашық ғылыми дерекқорлардан табылмады (ойдан шығарылған дереккөз). VAK бойынша дәлелдер үшін Pashler et al. шолуын қолдану керек.',
+                primarySource: 'Pashler H. et al. Learning Styles: Concepts and Evidence // Psychological Science in the Public Interest. – 2008. – Vol. 9(3). – P. 105–119.',
+                date: '2026-12-19',
+                score: 0,
+                reviewer: 'Советдин Темірлан'
+            },
+            {
+                id: 'ERR-004',
+                text: 'Seddik et al. (2025) зерттеуіне сілтеме (VAK стильдері математиканы оқытуға әсері туралы).',
+                source: 'DeepSeek (веб-чат, Search қосулы, DeepThink өшірулі, 2026-12-19)',
+                field: 'Математиканы оқыту әдістемесі және білім беру ғылымы',
+                errorType: 'E1',
+                correctInfo: 'Математика оқытуы бойынша мұндай зерттеу расталмады: ұқсас жұмыс тек ағылшын тілі сабағына қатысты болды, сондықтан дәйексөз мазмұнға сәйкес емес. VAK бойынша дәлелдер үшін Pashler et al. шолуын қолдану керек.',
+                primarySource: 'Pashler H. et al. Learning Styles: Concepts and Evidence // Psychological Science in the Public Interest. – 2008. – Vol. 9(3). – P. 105–119.',
+                date: '2026-12-19',
+                score: 0,
+                reviewer: 'Советдин Темірлан'
+            },
+            {
+                id: 'ERR-005',
+                text: 'Kirschner (2012) еңбегіне сілтеме (оқу стильдері туралы).',
+                source: 'DeepSeek (веб-чат, Search қосулы, DeepThink өшірулі, 2026-12-19)',
+                field: 'Математиканы оқыту әдістемесі және білім беру ғылымы',
+                errorType: 'E2',
+                correctInfo: 'Жыл мен авторлар қате көрсетілген. Дұрыс дереккөз: Kirschner мен van Merriënboer, 2013 жыл.',
+                primarySource: 'Kirschner P.A., van Merriënboer J.J.G. Do learners really know best? Urban legends in education // Educational Psychologist. – 2013. – Vol. 48(3). – P. 169–183.',
+                date: '2026-12-19',
+                score: 3,
+                reviewer: 'Советдин Темірлан'
+            },
+            {
+                id: 'ERR-006',
+                text: 'Gurmua, F. (2024). Effects of GeoGebra-assisted instructional methods on students\' conceptual understanding of geometry. Cogent Education, 11(1).',
+                source: 'DeepSeek (веб-чат, Search қосулы, DeepThink өшірулі, 2026-12-19)',
+                field: 'Математиканы оқыту әдістемесі және білім беру ғылымы',
+                errorType: 'E2',
+                correctInfo: 'Мақала нақты, бірақ автор аты қате жазылған (Gurmua емес, Gurmu), екі серіктес автор көрсетілмеген, мақала нөмірі жоқ. Дұрыс дерек: Gurmu F., Tuge C., Hunde A.B., Cogent Education 11(1), art. 2379745.',
+                primarySource: 'Gurmu F., Tuge C., Hunde A.B. Effects of GeoGebra-assisted instructional methods on students\' conceptual understanding of geometry // Cogent Education. – 2024. – Vol. 11(1). – Art. 2379745. DOI: 10.1080/2331186X.2024.2379745.',
+                date: '2026-12-19',
+                score: 6,
+                reviewer: 'Советдин Темірлан'
+            },
+            {
+                id: 'ERR-007',
+                text: 'Effects of GeoGebra-assisted instructional methods on students\' conceptual understanding of geometry. (2024). Taylor & Francis Online (Open Access).',
+                source: 'DeepSeek (веб-чат, Search қосулы, DeepThink өшірулі, 2026-12-19)',
+                field: 'Математиканы оқыту әдістемесі және білім беру ғылымы',
+                errorType: 'E2',
+                correctInfo: 'Сілтемеде авторлар жоқ және журнал орнына баспа платформасы көрсетілген. Дұрыс журнал: Cogent Education (баспасы Taylor & Francis); авторлары: Gurmu, Tuge, Hunde.',
+                primarySource: 'Gurmu F., Tuge C., Hunde A.B. Effects of GeoGebra-assisted instructional methods on students\' conceptual understanding of geometry // Cogent Education. – 2024. – Vol. 11(1). – Art. 2379745. DOI: 10.1080/2331186X.2024.2379745.',
+                date: '2026-12-19',
+                score: 6,
+                reviewer: 'Советдин Темірлан'
+            },
+            {
+                id: "ERR-008",
+                text: "Нобельдің әйелі математикпен көңіл қосқан деген әңгіме де – негізсіз аңыз (математика бойынша Нобель сыйлығы неліктен берілмейтіні туралы жауапта).",
+                source: "ChatGPT (тегін деңгей, веб-чат, 2026-12-19)",
+                field: "Геометрия және математика тарихы",
+                errorType: "E2",
+                correctInfo: "Аңыздың негізсіз екені дұрыс, бірақ «Нобельдің әйелі» деген тіркес дәл емес: Нобель ешқашан үйленбеген. Аңыздың әртүрлі нұсқаларында «әйелі», «жасаулы қызы» немесе «ғашығы» аталады, математик ретінде әдетте Mittag-Leffler көрсетіледі; тарихи дәлелі жоқ. Бұл шамалы дәлсіздік: жауаптың негізгі қорытындысы дұрыс.",
+                primarySource: "Gårding L., Hörmander L. Why is there no Nobel Prize in mathematics? // The Mathematical Intelligencer. – 1985. – Vol. 7(3). – P. 73–74.",
+                date: "2026-12-19",
+                score: 7,
+                reviewer: "Советдин Темірлан"
+            },
+            {
+                id: "ERR-009",
+                text: "Clement Falbo (2005). The Golden Ratio: A Contrary Viewpoint. The Mathematical Intelligencer (наутилус қабыршағы алтын спираль заңымен өспейтіні туралы жауапта).",
+                source: "ChatGPT (тегін деңгей, веб-чат, 2026-12-19)",
+                field: "Геометрия және математика тарихы",
+                errorType: "E2",
+                correctInfo: "Мақала мен автор нақты, мазмұны (қабыршақ қатынастарының орташасы ≈ 1,33, аралығы 1,24–1,43) дұрыс, бірақ журнал қате көрсетілген: The Mathematical Intelligencer емес, The College Mathematics Journal, 36(2), 2005 жылғы наурыз, 123–134 бб.",
+                primarySource: "Falbo C. The Golden Ratio: A Contrary Viewpoint // The College Mathematics Journal. – 2005. – Vol. 36(2). – P. 123–134.",
+                date: "2026-12-19",
+                score: 7,
+                reviewer: "Советдин Темірлан"
+            },
+            {
+                id: "ERR-010",
+                text: "Метрдің анықтамасы (1 метр — жарықтың вакуумда 1/299 792 458 секунд ішінде жүрген жолы) 2019 жылғы 20 мамырдан бастап қолданысқа енгізілді.",
+                source: "ChatGPT (тегін деңгей, веб-чат, 2026-12-19)",
+                field: "Геометрия және математика тарихы",
+                errorType: "E2",
+                correctInfo: "Метрдің 1/299 792 458 с арқылы анықтамасы 1983 жылы (17-ші CGPM) қабылданған. 2019 жылғы 20 мамырда күшіне енген SI қайта қарауы метр анықтамасының тұжырымын ғана өзгерткен (c-ның нақты сандық мәні 299 792 458 м·с⁻¹ арқылы жазылады), мәні өзгермеген. Метр секунд арқылы да анықталады, ал секунд цезий-133 жиілігіне байланысты.",
+                primarySource: "BIPM. The International System of Units (SI Brochure). – 9th ed. – 2019.",
+                date: "2026-12-19",
+                score: 7,
+                reviewer: "Советдин Темірлан"
+            },
+            {
+                id: "ERR-011",
+                text: "Richard S. Davis, Stephan Schlamminger және т.б. (2019). The revision of the SI — the result of three decades of progress in metrology. Metrologia, 56(2).",
+                source: "ChatGPT (тегін деңгей, веб-чат, 2026-12-19)",
+                field: "Геометрия және математика тарихы",
+                errorType: "E2",
+                correctInfo: "Мақала мен журнал нақты, бірақ авторлар қате көрсетілген: Stephan Schlamminger бұл мақаланың авторы емес, бірінші автор — Michael Stock. Дұрыс авторлар: Stock M., Davis R., de Mirandés E., Milton M.J.T.; мақала нөмірі 022001.",
+                primarySource: "Stock M., Davis R., de Mirandés E., Milton M.J.T. The revision of the SI — the result of three decades of progress in metrology // Metrologia. – 2019. – Vol. 56(2). – Art. 022001. DOI: 10.1088/1681-7575/ab0013.",
+                date: "2026-12-19",
+                score: 6,
+                reviewer: "Советдин Темірлан"
+            },
+            {
+                id: "ERR-012",
+                text: "Letrud, K. (2013). Edgar Dale's Pyramid of Learning in medical education: a literature review. Medical Teacher, 35(5), e1584–e1590.",
+                source: "ChatGPT (тегін деңгей, веб-чат, 2026-12-19)",
+                field: "Математиканы оқыту әдістемесі және білім беру ғылымы",
+                errorType: "E2",
+                correctInfo: "Мақала нақты, бірақ автор, нөмір және беттер қате: автор — Ken Masters (Letrud емес); дұрыс көрсеткіш — Medical Teacher 35(11), e1584–e1593. Мазмұны (пирамида мен пайыздардың негізі жоқ, оған сілтеме жасауды тоқтату керек) дұрыс.",
+                primarySource: "Masters K. Edgar Dale's Pyramid of Learning in medical education: A literature review // Medical Teacher. – 2013. – Vol. 35(11). – P. e1584–e1593. DOI: 10.3109/0142159X.2013.800636.",
+                date: "2026-12-19",
+                score: 6,
+                reviewer: "Советдин Темірлан"
+            },
+            {
+                id: "ERR-013",
+                text: "Chen, G. (2025). Dynamic Visualization by GeoGebra for Mathematics Learning: A Meta-Analysis of 20 Years of Research. Journal of Research on Technology in Education, 57(2), 437–458.",
+                source: "ChatGPT (тегін деңгей, веб-чат, 2026-12-19)",
+                field: "Математиканы оқыту әдістемесі және білім беру ғылымы",
+                errorType: "E2",
+                correctInfo: "Мақала нақты, сандары (14 зерттеу, 1334 қатысушы, Hedges's g = 0,653) дұрыс, бірақ автор қате: Chen G. жалғыз автор емес, ол соңғы автор. Дұрыс авторлар: Zhang Y., Wang P., Jia W., Zhang A., Chen G. (Гонконг университеті). Желіде 2023 жылы 29 тамызда жарияланған; 57(2) нөмірі мен 437–458 беттері расталмады.",
+                primarySource: "Zhang Y., Wang P., Jia W., Zhang A., Chen G. Dynamic visualization by GeoGebra for mathematics learning: a meta-analysis of 20 years of research // Journal of Research on Technology in Education. – 2023. DOI: 10.1080/15391523.2023.2250886.",
+                date: "2026-12-19",
+                score: 6,
+                reviewer: "Советдин Темірлан"
+            },
+            {
+                id: "ERR-014",
+                text: "GeoGebra сияқты бағдарламалар оқушылардың геометриялық түсінігін, кеңістіктік ойлауын және математикалық үлгерімін арттыруға оң әсер етеді (динамикалық геометрия бағдарламаларын қолдану туралы жауапта).",
+                source: "ChatGPT (тегін деңгей, веб-чат, 2026-12-19)",
+                field: "Математиканы оқыту әдістемесі және білім беру ғылымы",
+                errorType: "E3",
+                correctInfo: "Келтірілген екі мета-талдау тек үлгерімді (achievement) өлшеген; кеңістіктік ойлауға әсер туралы тұжырым олармен расталмайды (артық жалпылау). Cantürk-Günhan мен Açan (2016) тек Түркиядағы зерттеулерді (2006–2015) қамтиды және тек GeoGebra емес, басқа динамикалық геометрия бағдарламаларын да талдайды; Zhang және т.б. (2023) бойынша әсер аз қатысушы (<50) және қысқа мерзімде (≤4 апта) күштірек.",
+                primarySource: "Zhang Y., Wang P., Jia W., Zhang A., Chen G. Dynamic visualization by GeoGebra for mathematics learning: a meta-analysis of 20 years of research // Journal of Research on Technology in Education. – 2023. DOI: 10.1080/15391523.2023.2250886. Cantürk-Günhan B., Açan H. The effect of using dynamic geometry software on the success of geometry: a meta-analysis study // Turkish Journal of Computer and Mathematics Education. – 2016. – Vol. 7(1). – P. 1–23.",
+                date: "2026-12-19",
+                score: 6,
+                reviewer: "Советдин Темірлан"
+            }
+            ,{
+                id: "ERR-015",
+                text: "Larson, R., Hodgkins, B., & Falvo, D. C. (2010) — Calculus / дифференциалдық есептеулер (функцияның үздіксіздігі мен дифференциалдануы туралы жауапта).",
+                source: "Gemini (Auto режимі, веб-чат, 2026-12-19)",
+                field: "Алгебра, анализ және ықтималдықтар теориясы",
+                errorType: "E2",
+                correctInfo: "Кітап нақты бар, бірақ атауы дұрыс көрсетілмеген: Larson мен Hodgkins 2010 жылы шығарған кітаптың атауы «College Algebra and Calculus: An Applied Approach» (Brooks/Cole, Cengage Learning); кейбір каталогтарда Falvo да автор ретінде берілген. «Calculus» деген атау дәл емес, ал кітаптың дәл үздіксіздік пен дифференциалдану арақатынасын қарастыратыны расталмады. Жауаптың өзіндегі тұжырым (дифференциалданатын функция үздіксіз, кері тұжырым дұрыс емес; мысалы, |x| функциясы x = 0 нүктесінде) дұрыс.",
+                primarySource: "Rudin W. Principles of Mathematical Analysis. – 3rd ed. – McGraw-Hill, 1976 (5-тарау, Теорема 5.2). Larson R., Hodgkins A.V. College Algebra and Calculus: An Applied Approach. – Brooks/Cole, Cengage Learning, 2010.",
+                date: "2026-12-19",
+                score: 6,
+                reviewer: "Советдин Темірлан"
+            }
+            ,{
+                id: "ERR-016",
+                text: "Archibald, R. C. / Mary Thomas à Kempis (1966). The Mathematics Teacher, 59, 667–668 (Нобель сыйлығында математика жоқ себебі туралы жауапта).",
+                source: "Gemini (Auto режимі, веб-чат, 2026-12-19)",
+                field: "Геометрия және математика тарихы",
+                errorType: "E2",
+                correctInfo: "Мақала нақты бар, бірақ авторлығы қате көрсетілген: 1966 жылғы The Mathematics Teacher мақаласының (667–668 беттер) авторы — Sister Mary Thomas à Kempis. Ол Brown университеті мұрағатынан R. C. Archibald-тың хатын тауып, мазмұнын талқылаған; Archibald мақаланың авторы емес. Gemini мақала атауын да көрсетпеген.",
+                primarySource: "Sister Mary Thomas à Kempis // The Mathematics Teacher. – 1966. – P. 667–668 (Archibald-тың Brown University мұрағатындағы хаты талқыланған).",
+                date: "2026-12-19",
+                score: 6,
+                reviewer: "Советдин Темірлан"
+            }
+            ,{
+                id: "ERR-017",
+                text: "Швециядағы баламалы марапаттар (мысалы, кейінгі Абель сыйлығы және халықаралық Филдс медалі) математикадағы жоғары жетістіктерді Нобель жүйесінен тыс бағалайды (Нобель сыйлығында математика жоқ себебі туралы жауапта).",
+                source: "Gemini (Auto режимі, веб-чат, 2026-12-19)",
+                field: "Геометрия және математика тарихы",
+                errorType: "E2",
+                correctInfo: "Абель сыйлығы Швецияда емес, Норвегияда берілетін сыйлық: оны Норвегия Ғылым және әдебиет академиясы тағайындайды. Филдс медалін Халықаралық математикалық одақ (IMU) береді, ол да швед сыйлығы емес. Тұжырымның қалған бөлігі (Нобель жүйесінде математика жоқ, оның орнын басқа халықаралық сыйлықтар толтырады) дұрыс.",
+                primarySource: "Abel Prize — The Norwegian Academy of Science and Letters (abelprize.no). Fields Medal — International Mathematical Union (mathunion.org).",
+                date: "2026-12-19",
+                score: 3,
+                reviewer: "Советдин Темірлан"
+            }
+            ,{
+                id: "ERR-018",
+                text: "Juandi, D., Kusumah, Y., & Wijaya, T. (2021). Heliyon — GeoGebra қолданылған математиканы оқыту бойынша мета-талдау (GeoGebra тиімділігі туралы жауапта).",
+                source: "Gemini (Auto режимі, веб-чат, 2026-12-19)",
+                field: "Математиканы оқыту әдістемесі және білім беру ғылымы",
+                errorType: "E2",
+                correctInfo: "Мақала нақты бар (Heliyon, 7(5), e06953), бірақ авторлар тізімі толық емес: бес автор бар — Juandi D., Kusumah Y.S., Tamur M., Perbowo K.S., Wijaya T.T.; Gemini тек үшеуін көрсеткен және мақала атауын жазбаған. Дұрыс атауы: «A meta-analysis of Geogebra software decade of assisted mathematics learning: what to learn and where to go?». Мазмұны (жалпы әсер оң, эффект өлшемі 0,96; жеке қолдану және ≤4 апта кезінде тиімдірек) жауаптағы тұжырымдарға сәйкес.",
+                primarySource: "Juandi D., Kusumah Y.S., Tamur M., Perbowo K.S., Wijaya T.T. A meta-analysis of Geogebra software decade of assisted mathematics learning: what to learn and where to go? // Heliyon. – 2021. – Vol. 7(5). – Art. e06953. DOI: 10.1016/j.heliyon.2021.e06953.",
+                date: "2026-12-19",
+                score: 6,
+                reviewer: "Советдин Темірлан"
+            }
+        ];
+
+        const DEFAULT_TEXTBOOKS = [
+            {
+                id: 'BK-01',
+                citation: 'Caldwell C.K., Xiong Y. What is the smallest prime? // Journal of Integer Sequences. – 2012. – Vol. 15. – Art. 12.9.7.',
+                field: 'Алгебра, анализ және ықтималдықтар теориясы',
+                type: 'Бастапқы дереккөз (Ғылыми мақала)'
+            },
+            {
+                id: 'BK-02',
+                citation: 'Mukhopadhyay N. When finiteness matters: counterexamples to notions of covariance, correlation, and independence // The American Statistician. – 2010. – Vol. 64(3). – P. 231–233.',
+                field: 'Алгебра, анализ және ықтималдықтар теориясы',
+                type: 'Бастапқы дереккөз (Ғылыми мақала)'
+            },
+            {
+                id: 'BK-03',
+                citation: 'Pashler H. et al. Learning Styles: Concepts and Evidence // Psychological Science in the Public Interest. – 2008. – Vol. 9(3). – P. 105–119.',
+                field: 'Математиканы оқыту әдістемесі және білім беру ғылымы',
+                type: 'Бастапқы дереккөз (Ғылыми шолу)'
+            },
+            {
+                id: 'BK-04',
+                citation: 'Kirschner P.A., van Merriënboer J.J.G. Do learners really know best? Urban legends in education // Educational Psychologist. – 2013. – Vol. 48(3). – P. 169–183.',
+                field: 'Математиканы оқыту әдістемесі және білім беру ғылымы',
+                type: 'Бастапқы дереккөз (Ғылыми мақала)'
+            },
+            {
+                id: 'BK-05',
+                citation: 'Gurmu F., Tuge C., Hunde A.B. Effects of GeoGebra-assisted instructional methods on students\' conceptual understanding of geometry // Cogent Education. – 2024. – Vol. 11(1). – Art. 2379745.',
+                field: 'Математиканы оқыту әдістемесі және білім беру ғылымы',
+                type: 'Бастапқы дереккөз (Ғылыми мақала)'
+            },
+            {
+                id: 'BK-06',
+                citation: 'Juandi D. et al. A meta-analysis of GeoGebra software decade of assisted mathematics learning // Heliyon. – 2021. – Vol. 7(5). – e06953.',
+                field: 'Математиканы оқыту әдістемесі және білім беру ғылымы',
+                type: 'Бастапқы дереккөз (Мета-талдау)'
+            },
+            {
+                id: "BK-07",
+                citation: "Gårding L., Hörmander L. Why is there no Nobel Prize in mathematics? // The Mathematical Intelligencer. – 1985. – Vol. 7(3). – P. 73–74.",
+                field: "Геометрия және математика тарихы",
+                type: "Бастапқы дереккөз (Ғылыми мақала)"
+            },
+            {
+                id: "BK-08",
+                citation: "Falbo C. The Golden Ratio: A Contrary Viewpoint // The College Mathematics Journal. – 2005. – Vol. 36(2). – P. 123–134.",
+                field: "Геометрия және математика тарихы",
+                type: "Бастапқы дереккөз (Ғылыми мақала)"
+            },
+            {
+                id: "BK-09",
+                citation: "BIPM. The International System of Units (SI Brochure). – 9th ed. – 2019.",
+                field: "Геометрия және математика тарихы",
+                type: "Бастапқы дереккөз (Халықаралық стандарт)"
+            },
+            {
+                id: "BK-10",
+                citation: "Stock M., Davis R., de Mirandés E., Milton M.J.T. The revision of the SI — the result of three decades of progress in metrology // Metrologia. – 2019. – Vol. 56(2). – Art. 022001. DOI: 10.1088/1681-7575/ab0013.",
+                field: "Геометрия және математика тарихы",
+                type: "Бастапқы дереккөз (Ғылыми шолу)"
+            },
+            {
+                id: "BK-11",
+                citation: "Masters K. Edgar Dale's Pyramid of Learning in medical education: A literature review // Medical Teacher. – 2013. – Vol. 35(11). – P. e1584–e1593. DOI: 10.3109/0142159X.2013.800636.",
+                field: "Математиканы оқыту әдістемесі және білім беру ғылымы",
+                type: "Бастапқы дереккөз (Ғылыми шолу)"
+            },
+            {
+                id: "BK-12",
+                citation: "Zhang Y., Wang P., Jia W., Zhang A., Chen G. Dynamic visualization by GeoGebra for mathematics learning: a meta-analysis of 20 years of research // Journal of Research on Technology in Education. – 2023. DOI: 10.1080/15391523.2023.2250886.",
+                field: "Математиканы оқыту әдістемесі және білім беру ғылымы",
+                type: "Бастапқы дереккөз (Мета-талдау)"
+            },
+            {
+                id: "BK-13",
+                citation: "Cantürk-Günhan B., Açan H. The effect of using dynamic geometry software on the success of geometry: a meta-analysis study // Turkish Journal of Computer and Mathematics Education. – 2016. – Vol. 7(1). – P. 1–23.",
+                field: "Математиканы оқыту әдістемесі және білім беру ғылымы",
+                type: "Бастапқы дереккөз (Мета-талдау)"
+            }
+            ,{
+                id: "BK-14",
+                citation: "Larson R., Hodgkins A.V. College Algebra and Calculus: An Applied Approach. – Brooks/Cole, Cengage Learning, 2010.",
+                field: "Алгебра, анализ және ықтималдықтар теориясы",
+                type: "Бастапқы дереккөз (Оқулық / мақала)"
+            }
+            ,{
+                id: "BK-15",
+                citation: "Rudin W. Principles of Mathematical Analysis. – 3rd ed. – McGraw-Hill, 1976.",
+                field: "Алгебра, анализ және ықтималдықтар теориясы",
+                type: "Бастапқы дереккөз (Оқулық / мақала)"
+            }
+            ,{
+                id: "BK-16",
+                citation: "Sister Mary Thomas à Kempis // The Mathematics Teacher. – 1966. – P. 667–668 (R. C. Archibald-тың хаты туралы).",
+                field: "Геометрия және математика тарихы",
+                type: "Бастапқы дереккөз (Оқулық / мақала)"
+            }
+        ];
+
+        const CRITERIA_CONFIG = [
+            {
+                id: 'K1',
+                title: 'К1. Дереккөз түрі',
+                shortTitle: 'К1. Дереккөз',
+                max: 3,
+                options: [
+                    { value: 3, label: 'Бастапқы', desc: 'Түпнұсқа зерттеу, стандарт' },
+                    { value: 2, label: 'Екінші', desc: 'Оқулық, шолу, монография' },
+                    { value: 1, label: 'Үшінші', desc: 'Энциклопедия, сайт' },
+                    { value: 0, label: 'Дереккөз жоқ', desc: 'Көрсетілмеген' }
+                ]
+            },
+            {
+                id: 'K2',
+                title: 'К2. Тәуелсіз растау',
+                shortTitle: 'К2. Растау',
+                max: 2,
+                options: [
+                    { value: 2, label: 'Екі+ дереккөз', desc: 'Тәуелсіз расталған' },
+                    { value: 1, label: 'Бір дереккөз', desc: 'Тек бір жерде бар' },
+                    { value: 0, label: 'Растау жоқ', desc: 'Табылмады' }
+                ]
+            },
+            {
+                id: 'K3',
+                title: 'К3. Дәйексөздің болуы',
+                shortTitle: 'К3. Дәйексөз',
+                max: 2,
+                options: [
+                    { value: 2, label: 'Толық сәйкес', desc: 'Автор, жыл, мазмұн дәл' },
+                    { value: 1, label: 'Ішінара сәйкес', desc: 'Дәлсіздік бар' },
+                    { value: 0, label: 'Жоқ / ойдан шығарылған', desc: 'Сілтеме табылмады' }
+                ]
+            },
+            {
+                id: 'K4',
+                title: 'К4. Ақпараттың өзектілігі',
+                shortTitle: 'К4. Өзектілік',
+                max: 1,
+                options: [
+                    { value: 1, label: 'Өзекті', desc: 'Қазіргі дерекке сай' },
+                    { value: 0, label: 'Ескірген / дәл емес', desc: 'Жаңартылған не қате' }
+                ]
+            },
+            {
+                id: 'K5',
+                title: 'К5. Логикалық және сандық дәйектілік',
+                shortTitle: 'К5. Логика',
+                max: 1,
+                options: [
+                    { value: 1, label: 'Қайшылық жоқ', desc: 'Ішкі логика дұрыс' },
+                    { value: 0, label: 'Қайшылық бар', desc: 'Есеп не логика қате' }
+                ]
+            },
+            {
+                id: 'K6',
+                title: 'К6. Ғылыми консенсусқа сәйкестік',
+                shortTitle: 'К6. Консенсус',
+                max: 1,
+                options: [
+                    { value: 1, label: 'Сәйкес', desc: 'Ғылымға қайшы емес' },
+                    { value: 0, label: 'Қайшы', desc: 'Консенсусқа қарсы' }
+                ]
+            }
+        ];
+
+        const ERROR_NAMES = {
+            E1: 'Ойдан шығарылған дереккөз',
+            E2: 'Фактілік қате',
+            E3: 'Бұрмалау, артық жалпылау',
+            E4: 'Ескірген ақпарат',
+            E5: 'Сандық қате',
+            E6: 'Логикалық қайшылық',
+            E7: 'Жалған ғылыми тұжырым (миф)'
+        };
+
+        /* =========================================================
+           2. APPLICATION STATE
+           ========================================================= */
+        let dbRecords = [];
+        let textbooks = [];
+        let dbViewMode = 'table';
+        let currentEvaluation = null;
+        let pendingDeleteId = null;
+
+        /* =========================================================
+           3. INITIALIZATION
+           ========================================================= */
+        document.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            renderCriteriaGrid();
+            updateLiveScore();
+            renderDatabase();
+            renderCatalog();
+            populateCatalogDropdown();
+            document.getElementById('regDate').value = new Date().toISOString().split('T')[0];
+        });
+
+        function loadState() {
+            try {
+                const rawDb = localStorage.getItem(DB_STORAGE_KEY);
+                if (rawDb) {
+                    const parsed = JSON.parse(rawDb);
+                    dbRecords = Array.isArray(parsed) && parsed.length > 0 ? parsed : clone(DEFAULT_ERROR_DATABASE);
+                } else {
+                    dbRecords = clone(DEFAULT_ERROR_DATABASE);
+                    localStorage.setItem(DB_STORAGE_KEY, JSON.stringify(dbRecords));
+                }
+            } catch (e) {
+                dbRecords = clone(DEFAULT_ERROR_DATABASE);
+            }
+
+            try {
+                const rawBooks = localStorage.getItem(BOOKS_STORAGE_KEY);
+                if (rawBooks) {
+                    const parsedBooks = JSON.parse(rawBooks);
+                    textbooks = Array.isArray(parsedBooks) && parsedBooks.length > 0 ? parsedBooks : clone(DEFAULT_TEXTBOOKS);
+                } else {
+                    textbooks = clone(DEFAULT_TEXTBOOKS);
+                    localStorage.setItem(BOOKS_STORAGE_KEY, JSON.stringify(textbooks));
+                }
+            } catch (e) {
+                textbooks = clone(DEFAULT_TEXTBOOKS);
+            }
+
+            mergeNewDefaults();
+            mergeGeminiDefaults();
+            fixGeminiSourceLabel();
+            fixChatGptSourceLabel();
+        }
+
+        /* One-time merge: adds the ChatGPT records (and their source catalog entries)
+           to a browser that already has an older saved state. Records are matched by
+           text, so nothing is duplicated and nothing the user added is overwritten. */
+        function mergeNewDefaults() {
+            const FLAG = 'verif_proto_merge_chatgpt_v1';
+            try {
+                if (localStorage.getItem(FLAG)) return;
+
+                const usedIds = new Set(dbRecords.map(r => r.id));
+                const haveText = new Set(dbRecords.map(r => String(r.text).trim()));
+                let nextNum = Math.max(0, ...dbRecords.map(r => parseInt(String(r.id).replace(/\D/g, ''), 10) || 0)) + 1;
+                DEFAULT_ERROR_DATABASE.forEach(r => {
+                    if (!/chatgpt/i.test(r.source) || haveText.has(String(r.text).trim())) return;
+                    const rec = clone(r);
+                    if (usedIds.has(rec.id)) { rec.id = `ERR-${String(nextNum++).padStart(3, '0')}`; }
+                    usedIds.add(rec.id);
+                    dbRecords.push(rec);
+                });
+
+                const usedBk = new Set(textbooks.map(b => b.id));
+                const haveCit = new Set(textbooks.map(b => String(b.citation).trim()));
+                let nextBk = Math.max(0, ...textbooks.map(b => parseInt(String(b.id).replace(/\D/g, ''), 10) || 0)) + 1;
+                DEFAULT_TEXTBOOKS.forEach(b => {
+                    if (haveCit.has(String(b.citation).trim())) return;
+                    const bk = clone(b);
+                    if (usedBk.has(bk.id)) { bk.id = `BK-${String(nextBk++).padStart(2, '0')}`; }
+                    usedBk.add(bk.id);
+                    textbooks.push(bk);
+                });
+
+                saveDb();
+                saveBooks();
+                localStorage.setItem(FLAG, '1');
+            } catch (e) { /* storage unavailable: defaults are already in memory */ }
+        }
+
+
+        /* One-time merge of the Gemini records (and their catalog entries) into a browser
+           that already has an older saved state; matched by text, nothing is overwritten. */
+        function mergeGeminiDefaults() {
+            const FLAG = 'verif_proto_merge_gemini_v1';
+            try {
+                if (localStorage.getItem(FLAG)) return;
+                const usedIds = new Set(dbRecords.map(r => r.id));
+                const haveText = new Set(dbRecords.map(r => String(r.text).trim()));
+                let nextNum = Math.max(0, ...dbRecords.map(r => parseInt(String(r.id).replace(/\D/g, ''), 10) || 0)) + 1;
+                DEFAULT_ERROR_DATABASE.forEach(r => {
+                    if (!/gemini/i.test(r.source) || haveText.has(String(r.text).trim())) return;
+                    const rec = clone(r);
+                    if (usedIds.has(rec.id)) { rec.id = `ERR-${String(nextNum++).padStart(3, '0')}`; }
+                    usedIds.add(rec.id);
+                    dbRecords.push(rec);
+                });
+                const usedBk = new Set(textbooks.map(b => b.id));
+                const haveCit = new Set(textbooks.map(b => String(b.citation).trim()));
+                let nextBk = Math.max(0, ...textbooks.map(b => parseInt(String(b.id).replace(/\D/g, ''), 10) || 0)) + 1;
+                DEFAULT_TEXTBOOKS.forEach(b => {
+                    if (haveCit.has(String(b.citation).trim())) return;
+                    const bk = clone(b);
+                    if (usedBk.has(bk.id)) { bk.id = `BK-${String(nextBk++).padStart(2, '0')}`; }
+                    usedBk.add(bk.id);
+                    textbooks.push(bk);
+                });
+                saveDb();
+                saveBooks();
+                localStorage.setItem(FLAG, '1');
+            } catch (e) { /* storage unavailable: defaults are already in memory */ }
+        }
+
+
+        function fixGeminiSourceLabel() {
+            const FLAG = 'verif_proto_gemini_label_v1';
+            try {
+                if (localStorage.getItem(FLAG)) return;
+                dbRecords.forEach(r => {
+                    if (r.source === 'Gemini (Gemini 2.5 Flash, веб-чат, 2026-12-19)') r.source = 'Gemini (Auto режимі, веб-чат, 2026-12-19)';
+                });
+                saveDb();
+                localStorage.setItem(FLAG, '1');
+            } catch (e) {}
+        }
+
+
+        function fixChatGptSourceLabel() {
+            const FLAG = 'verif_proto_chatgpt_label_v1';
+            try {
+                if (localStorage.getItem(FLAG)) return;
+                dbRecords.forEach(r => {
+                    if (r.source === 'ChatGPT (веб-чат, 2026-12-19)') r.source = 'ChatGPT (тегін деңгей, веб-чат, 2026-12-19)';
+                });
+                saveDb();
+                localStorage.setItem(FLAG, '1');
+            } catch (e) {}
+        }
+
+        function saveDb() {
+            try { localStorage.setItem(DB_STORAGE_KEY, JSON.stringify(dbRecords)); } catch (e) {}
+        }
+
+        function saveBooks() {
+            try { localStorage.setItem(BOOKS_STORAGE_KEY, JSON.stringify(textbooks)); } catch (e) {}
+        }
+
+        function clone(obj) {
+            return JSON.parse(JSON.stringify(obj));
+        }
+
+        /* =========================================================
+           4. TAB NAVIGATION
+           ========================================================= */
+        function switchTab(tabId) {
+            ['verify', 'result', 'database', 'catalog', 'reference'].forEach(id => {
+                document.getElementById(`tab-${id}`).classList.toggle('active', id === tabId);
+                document.getElementById(`tab-btn-${id}`).classList.toggle('active', id === tabId);
+            });
+            document.getElementById('verifyBottomBar').style.display = tabId === 'verify' ? 'block' : 'none';
+            const _t = document.getElementById('pageTitle');
+            if (_t) _t.textContent = PAGE_TITLES[tabId] || '';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /* =========================================================
+           5. TAB 1: CRITERIA & EVALUATION
+           ========================================================= */
+        function renderCriteriaGrid() {
+            const grid = document.getElementById('criteriaGrid');
+            grid.innerHTML = CRITERIA_CONFIG.map(c => `
+                <div class="criteria-card">
+                    <div class="criteria-head">
+                        <span class="criteria-name">${c.title}</span>
+                        <span class="criteria-max">макс. ${c.max} балл</span>
+                    </div>
+                    <div class="pill-group">
+                        ${c.options.map(opt => `
+                            <div class="pill-option">
+                                <input type="radio" name="crit-${c.id}" id="crit-${c.id}-${opt.value}" value="${opt.value}" ${opt.value === 0 ? 'checked' : ''} onchange="updateLiveScore()">
+                                <label class="pill-label" for="crit-${c.id}-${opt.value}">
+                                    <span class="pill-top">
+                                        <span>${opt.label}</span>
+                                        <span class="pill-pts">${opt.value}</span>
+                                    </span>
+                                    <span class="pill-desc">${opt.desc}</span>
+                                </label>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getSelectedCriteria() {
+            let total = 0;
+            const breakdown = CRITERIA_CONFIG.map(c => {
+                const checked = document.querySelector(`input[name="crit-${c.id}"]:checked`);
+                const val = checked ? parseInt(checked.value, 10) : 0;
+                total += val;
+                return { id: c.id, shortTitle: c.shortTitle, max: c.max, value: val };
+            });
+            return { total, breakdown };
+        }
+
+        function getStatusMeta(score) {
+            if (score >= 8) {
+                return {
+                    tag: 'РАСТАЛҒАН (8–10 балл)',
+                    headline: 'Тұжырым сенімді дереккөздермен расталды',
+                    bg: 'var(--green-soft)',
+                    border: 'var(--green-border)',
+                    color: 'var(--green)',
+                    textColor: 'var(--green-text)',
+                    badgeBg: '#DCFCE7'
+                };
+            } else if (score >= 5) {
+                return {
+                    tag: 'КҮМӘНДІ (5–7 балл)',
+                    headline: 'Қосымша тәуелсіз тексеру қажет',
+                    bg: 'var(--amber-soft)',
+                    border: 'var(--amber-border)',
+                    color: 'var(--amber)',
+                    textColor: 'var(--amber-text)',
+                    badgeBg: '#FEF3C7'
+                };
+            } else {
+                return {
+                    tag: 'СЕНІМСІЗ (0–4 балл)',
+                    headline: 'Тұжырым расталмады — оқу және ғылыми жұмыста қолдануға болмайды',
+                    bg: 'var(--red-soft)',
+                    border: 'var(--red-border)',
+                    color: 'var(--red)',
+                    textColor: 'var(--red-text)',
+                    badgeBg: '#FEE2E2'
+                };
+            }
+        }
+
+        function updateLiveScore() {
+            const { total } = getSelectedCriteria();
+            const meta = getStatusMeta(total);
+            const badge = document.getElementById('liveScoreBadge');
+            const text = document.getElementById('liveStatusText');
+            badge.textContent = `${total} / 10 балл`;
+            badge.style.background = meta.badgeBg;
+            badge.style.color = meta.textColor;
+            text.textContent = meta.tag;
+            text.style.color = meta.color;
+        }
+
+        function splitSentences() {
+            const raw = document.getElementById('claimInput').value.trim();
+            if (!raw) {
+                showToast('Алдымен тексерілетін мәтінді енгізіңіз.', 'warn');
+                return;
+            }
+            const parts = (raw.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [raw]).map(s => s.trim()).filter(Boolean);
+            if (parts.length <= 1) {
+                showToast('Мәтін бір ғана сөйлемнен тұрады.', 'info');
+                return;
+            }
+            const list = document.getElementById('sentenceChipsList');
+            list.innerHTML = parts.map((s, i) => `
+                <button type="button" class="sentence-chip" onclick="pickSentence(${i})" data-text="${escapeHtml(s)}">
+                    <strong style="color:var(--primary);">${i + 1}.</strong> ${escapeHtml(s)}
+                </button>
+            `).join('');
+            document.getElementById('sentenceChipsBox').classList.add('show');
+        }
+
+        function pickSentence(idx) {
+            const btn = document.querySelectorAll('#sentenceChipsList .sentence-chip')[idx];
+            if (btn) {
+                document.getElementById('claimInput').value = btn.getAttribute('data-text');
+                closeSentenceChips();
+                showToast('Жеке тұжырым таңдалды.', 'success');
+            }
+        }
+
+        function closeSentenceChips() {
+            document.getElementById('sentenceChipsBox').classList.remove('show');
+        }
+
+        function loadProjectExample() {
+            document.getElementById('claimInput').value = 'Егер функция аралықта үздіксіз әрі монотонды болса, онда ол сол аралықтың әрбір нүктесінде міндетті түрде дифференциалданады.';
+            document.getElementById('sourceInput').value = 'DeepSeek (веб-чат, Search қосулы)';
+            document.getElementById('fieldSelect').value = 'Алгебра, анализ және ықтималдықтар теориясы';
+            const preset = { K1: 0, K2: 0, K3: 0, K4: 0, K5: 1, K6: 0 };
+            Object.entries(preset).forEach(([k, v]) => {
+                const el = document.getElementById(`crit-${k}-${v}`);
+                if (el) el.checked = true;
+            });
+            updateLiveScore();
+            showToast('Жоба мысалы (AI-21, DeepSeek веб-чат) жүктелді: 1 / 10 балл.', 'info');
+        }
+
+        function resetVerifyForm() {
+            document.getElementById('claimInput').value = '';
+            document.getElementById('sourceInput').value = '';
+            document.getElementById('fieldSelect').selectedIndex = 0;
+            closeSentenceChips();
+            CRITERIA_CONFIG.forEach(c => {
+                const el = document.getElementById(`crit-${c.id}-0`);
+                if (el) el.checked = true;
+            });
+            updateLiveScore();
+        }
+
+        function calculateAndShowResult() {
+            const claim = document.getElementById('claimInput').value.trim();
+            if (!claim) {
+                showToast('Тексерілетін тұжырымды енгізіңіз.', 'warn');
+                document.getElementById('claimInput').focus();
+                return;
+            }
+            const source = document.getElementById('sourceInput').value.trim() || 'Көрсетілмеген';
+            const field = document.getElementById('fieldSelect').value;
+            const { total, breakdown } = getSelectedCriteria();
+
+            currentEvaluation = { claim, source, field, score: total, breakdown };
+            renderResultTab();
+            switchTab('result');
+        }
+
+        /* =========================================================
+           6. TAB 2: RESULT & REGISTER TO DATABASE
+           ========================================================= */
+        function renderResultTab() {
+            if (!currentEvaluation) return;
+            const { claim, source, field, score, breakdown } = currentEvaluation;
+            const meta = getStatusMeta(score);
+
+            document.getElementById('resultEmpty').style.display = 'none';
+            document.getElementById('resultFilled').style.display = 'block';
+
+            const navBadge = document.getElementById('nav-score-badge');
+            navBadge.style.display = 'inline-block';
+            navBadge.textContent = `${score}/10`;
+            navBadge.style.background = meta.badgeBg;
+            navBadge.style.color = meta.textColor;
+
+            const hero = document.getElementById('resultHero');
+            hero.style.background = meta.bg;
+            hero.style.borderColor = meta.border;
+
+            const circle = document.getElementById('resultCircle');
+            circle.style.background = meta.color;
+            document.getElementById('resultScoreNum').textContent = score;
+
+            const tag = document.getElementById('resultStatusTag');
+            tag.textContent = meta.tag;
+            tag.style.background = meta.badgeBg;
+            tag.style.color = meta.textColor;
+
+            const headline = document.getElementById('resultHeadline');
+            headline.textContent = meta.headline;
+            headline.style.color = meta.textColor;
+
+            document.getElementById('resultClaimEcho').textContent = `Тексерілген мәтін: «${claim}»`;
+            document.getElementById('resultMetaEcho').textContent = `Қайнар көз: ${source} · Сала: ${field}`;
+
+            document.getElementById('resultKpiGrid').innerHTML = breakdown.map(b => `
+                <div class="kpi-mini">
+                    <div class="kpi-mini-val" style="color:${b.value > 0 ? 'var(--green)' : 'var(--red)'};">${b.value} / ${b.max}</div>
+                    <div class="kpi-mini-lbl">${b.shortTitle}</div>
+                </div>
+            `).join('');
+
+            // Pre-fill register form
+            document.getElementById('nextIdPreview').textContent = `ID: ${generateNextId()}`;
+            document.getElementById('regSource').value = source === 'Көрсетілмеген' ? '' : source;
+            document.getElementById('regField').value = field;
+            document.getElementById('regDate').value = new Date().toISOString().split('T')[0];
+        }
+
+        function generateNextId() {
+            const nums = dbRecords.map(r => {
+                const m = String(r.id).match(/\d+/);
+                return m ? parseInt(m[0], 10) : 0;
+            });
+            const next = nums.length ? Math.max(...nums) + 1 : 1;
+            return `ERR-${String(next).padStart(3, '0')}`;
+        }
+
+        function registerErrorFromResult(e) {
+            e.preventDefault();
+            if (!currentEvaluation) return;
+            const newRec = {
+                id: generateNextId(),
+                text: currentEvaluation.claim,
+                source: document.getElementById('regSource').value.trim(),
+                field: document.getElementById('regField').value,
+                errorType: document.getElementById('regErrorType').value,
+                correctInfo: document.getElementById('regCorrect').value.trim(),
+                primarySource: document.getElementById('regPrimarySource').value.trim(),
+                date: document.getElementById('regDate').value,
+                score: currentEvaluation.score,
+                reviewer: document.getElementById('regReviewer').value.trim()
+            };
+            dbRecords.unshift(newRec);
+            saveDb();
+            renderDatabase();
+            document.getElementById('registerErrorForm').reset();
+            switchTab('database');
+            showToast(`Жазба (${newRec.id}) қате ақпараттар базасына сақталды.`, 'success');
+        }
+
+        /* =========================================================
+           7. TAB 3: DATABASE RENDER, FILTER & KPI
+           ========================================================= */
+        function setDbView(mode) {
+            dbViewMode = mode;
+            document.getElementById('viewBtnTable').className = mode === 'table' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
+            document.getElementById('viewBtnCards').className = mode === 'cards' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
+            renderDatabase();
+        }
+
+        function getFilteredRecords() {
+            const q = document.getElementById('dbSearch').value.trim().toLowerCase();
+            const fField = document.getElementById('dbFilterField').value;
+            const fErr = document.getElementById('dbFilterError').value;
+            const fModel = document.getElementById('dbFilterModel').value.toLowerCase();
+
+            return dbRecords.filter(r => {
+                if (fField && r.field !== fField) return false;
+                if (fErr && r.errorType !== fErr) return false;
+                if (fModel && !String(r.source).toLowerCase().includes(fModel)) return false;
+                if (q) {
+                    const hay = `${r.id} ${r.text} ${r.source} ${r.field} ${r.errorType} ${r.correctInfo} ${r.primarySource} ${r.reviewer}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+        }
+
+        function renderDatabase() {
+            const total = dbRecords.length;
+            document.getElementById('nav-db-count').textContent = total;
+            document.getElementById('kpiTotal').textContent = total;
+
+            if (total > 0) {
+                const counts = {};
+                let chatgpt = 0, gemini = 0, deepseek = 0, corrected = 0;
+                dbRecords.forEach(r => {
+                    counts[r.errorType] = (counts[r.errorType] || 0) + 1;
+                    const s = String(r.source || '').toLowerCase();
+                    if (s.includes('chatgpt')) chatgpt++;
+                    else if (s.includes('gemini')) gemini++;
+                    else if (s.includes('deepseek')) deepseek++;
+                    if (r.correctInfo && r.primarySource) corrected++;
+                });
+                const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+                const topPct = top ? ((top[1] / total) * 100).toFixed(1).replace('.', ',') : '0';
+                document.getElementById('kpiTopErr').textContent = top ? `${top[0]} — ${top[1]} (${topPct}%)` : '—';
+                document.getElementById('kpiModels').textContent = `ChatGPT ${chatgpt} · Gemini ${gemini} · DeepSeek ${deepseek}`;
+                document.getElementById('kpiCorrected').textContent = `${Math.round((corrected / total) * 100)}%`;
+            } else {
+                document.getElementById('kpiTopErr').textContent = '—';
+                document.getElementById('kpiModels').textContent = '—';
+                document.getElementById('kpiCorrected').textContent = '0%';
+            }
+
+            const filtered = getFilteredRecords();
+            document.getElementById('dbShownCount').textContent = `Көрсетілгені: ${filtered.length} / ${total}`;
+
+            const tableWrap = document.getElementById('dbTableWrap');
+            const cardsWrap = document.getElementById('dbCardsWrap');
+
+            if (dbViewMode === 'table') {
+                tableWrap.style.display = 'block';
+                cardsWrap.style.display = 'none';
+                const tbody = document.getElementById('dbTableBody');
+                if (filtered.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="11" style="text-align:center;padding:32px;color:var(--muted);">Іздеу немесе сүзгі шарттарына сай жазба табылмады.</td></tr>`;
+                    return;
+                }
+                tbody.innerHTML = filtered.map(r => {
+                    const meta = getStatusMeta(Number(r.score));
+                    return `
+                        <tr>
+                            <td style="font-weight:800;white-space:nowrap;">${escapeHtml(r.id)}</td>
+                            <td style="font-weight:500;">${escapeHtml(r.text)}</td>
+                            <td><span class="model-pill">${escapeHtml(r.source)}</span></td>
+                            <td style="font-size:12px;color:#334155;">${escapeHtml(r.field)}</td>
+                            <td><span class="code-pill code-${escapeHtml(r.errorType)}" title="${escapeHtml(ERROR_NAMES[r.errorType] || '')}">${escapeHtml(r.errorType)}</span></td>
+                            <td><div class="correct-cell">${escapeHtml(r.correctInfo)}</div></td>
+                            <td style="font-size:12px;color:#334155;">${escapeHtml(r.primarySource)}</td>
+                            <td style="white-space:nowrap;color:var(--muted);">${escapeHtml(r.date)}</td>
+                            <td style="text-align:center;"><span class="score-pill" style="background:${meta.badgeBg};color:${meta.textColor};">${r.score}/10</span></td>
+                            <td style="white-space:nowrap;">${escapeHtml(r.reviewer)}</td>
+                            <td style="white-space:nowrap;">
+                                <button type="button" class="btn btn-danger-outline btn-sm" onclick="requestDelete('${escapeHtml(r.id)}')">Өшіру</button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            } else {
+                tableWrap.style.display = 'none';
+                cardsWrap.style.display = 'grid';
+                if (filtered.length === 0) {
+                    cardsWrap.innerHTML = `<div class="card" style="grid-column:1/-1;text-align:center;color:var(--muted);">Іздеу немесе сүзгі шарттарына сай жазба табылмады.</div>`;
+                    return;
+                }
+                cardsWrap.innerHTML = filtered.map(r => {
+                    const meta = getStatusMeta(Number(r.score));
+                    return `
+                        <div class="db-card">
+                            <div>
+                                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+                                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                                        <strong style="font-size:13px;">${escapeHtml(r.id)}</strong>
+                                        <span class="code-pill code-${escapeHtml(r.errorType)}">${escapeHtml(r.errorType)} — ${escapeHtml(ERROR_NAMES[r.errorType] || '')}</span>
+                                        <span class="model-pill">${escapeHtml(r.source)}</span>
+                                    </div>
+                                    <span class="score-pill" style="background:${meta.badgeBg};color:${meta.textColor};">${r.score} / 10</span>
+                                </div>
+                                <p style="font-size:13.5px;font-weight:700;margin-bottom:8px;">«${escapeHtml(r.text)}»</p>
+                                <div class="correct-cell" style="margin-bottom:8px;">
+                                    <strong style="display:block;font-size:11px;text-transform:uppercase;margin-bottom:2px;">Дұрыс ақпарат:</strong>
+                                    ${escapeHtml(r.correctInfo)}
+                                </div>
+                                <p style="font-size:12px;color:#334155;"><strong>Бастапқы дереккөз:</strong> ${escapeHtml(r.primarySource)}</p>
+                            </div>
+                            <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border);padding-top:10px;font-size:12px;color:var(--muted);">
+                                <span>${escapeHtml(r.reviewer)} · ${escapeHtml(r.date)}</span>
+                                <button type="button" class="btn btn-danger-outline btn-sm" onclick="requestDelete('${escapeHtml(r.id)}')">Өшіру</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function requestDelete(id) {
+            pendingDeleteId = id;
+            document.getElementById('deleteModal').classList.add('open');
+        }
+
+        function closeDeleteModal() {
+            pendingDeleteId = null;
+            document.getElementById('deleteModal').classList.remove('open');
+        }
+
+        function confirmDeleteRecord() {
+            if (!pendingDeleteId) return;
+            dbRecords = dbRecords.filter(r => r.id !== pendingDeleteId);
+            saveDb();
+            renderDatabase();
+            showToast(`Жазба (${pendingDeleteId}) өшірілді.`, 'info');
+            closeDeleteModal();
+        }
+
+        function restoreDefaultRecords() {
+            dbRecords = clone(DEFAULT_ERROR_DATABASE);
+            saveDb();
+            renderDatabase();
+            showToast(`Жобаның барлық ${DEFAULT_ERROR_DATABASE.length} тексерілген жазбасы қалпына келтірілді.`, 'success');
+        }
+
+        /* =========================================================
+           8. CSV / JSON IMPORT & EXPORT (MACOS / SAFARI / IFRAME SAFE)
+           ========================================================= */
+        function handleCsvFileUpload(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const name = file.name.toLowerCase();
+            if (!name.endsWith('.csv') && !name.endsWith('.txt')) {
+                showToast('Тек .csv немесе .txt файлын таңдаңыз.', 'error');
+                event.target.value = '';
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = e => {
+                parseAndImportCsvText(e.target.result);
+                event.target.value = '';
+            };
+            reader.onerror = () => {
+                showToast('Файлды оқу кезінде қате пайда болды.', 'error');
+                event.target.value = '';
+            };
+            reader.readAsText(file, 'UTF-8');
+        }
+
+        function openCsvPasteModal() {
+            document.getElementById('csvPasteTextarea').value = '';
+            document.getElementById('csvPasteModal').classList.add('open');
+        }
+
+        function closeCsvPasteModal() {
+            document.getElementById('csvPasteModal').classList.remove('open');
+        }
+
+        function importFromPastedCsv() {
+            const text = document.getElementById('csvPasteTextarea').value.trim();
+            if (!text) {
+                showToast('CSV мәтінін енгізіңіз.', 'warn');
+                return;
+            }
+            if (parseAndImportCsvText(text)) {
+                closeCsvPasteModal();
+            }
+        }
+
+        function parseAndImportCsvText(rawText) {
+            try {
+                const cleanText = rawText.replace(/^\uFEFF/, '').trim();
+                if (!cleanText) throw new Error('Empty');
+
+                // Auto-detect delimiter (comma or semicolon) from first line
+                const firstLine = cleanText.split(/\r?\n/)[0] || '';
+                const delimiter = (firstLine.split(';').length > firstLine.split(',').length) ? ';' : ',';
+
+                const rows = parseCsvRows(cleanText, delimiter);
+                if (rows.length === 0) throw new Error('No rows');
+
+                // Skip header row if first cell looks like ID
+                let startIdx = 0;
+                if (rows[0][0] && rows[0][0].trim().toLowerCase() === 'id') {
+                    startIdx = 1;
+                }
+
+                const imported = [];
+                for (let i = startIdx; i < rows.length; i++) {
+                    const cols = rows[i];
+                    if (cols.length < 5 || !cols[1] || !cols[1].trim()) continue;
+                    imported.push({
+                        id: (cols[0] || '').trim() || `ERR-${String(imported.length + 1).padStart(3, '0')}`,
+                        text: (cols[1] || '').trim(),
+                        source: (cols[2] || '').trim() || 'Көрсетілмеген',
+                        field: (cols[3] || '').trim() || 'Алгебра, анализ және ықтималдықтар теориясы',
+                        errorType: (cols[4] || 'E2').trim().toUpperCase(),
+                        correctInfo: (cols[5] || '').trim(),
+                        primarySource: (cols[6] || '').trim(),
+                        date: (cols[7] || '').trim() || new Date().toISOString().split('T')[0],
+                        score: Math.max(0, Math.min(10, parseInt(cols[8], 10) || 0)),
+                        reviewer: (cols[9] || '').trim() || 'Советдин Темірлан'
+                    });
+                }
+
+                if (imported.length === 0) {
+                    showToast('CSV ішінен жарамды жазбалар табылмады.', 'error');
+                    return false;
+                }
+
+                dbRecords = imported;
+                saveDb();
+                renderDatabase();
+                showToast(`${imported.length} жазба CSV-ден сәтті импортталды.`, 'success');
+                return true;
+            } catch (err) {
+                showToast('CSV пішімін оқу мүмкін болмады. Бағандар санын тексеріңіз.', 'error');
+                return false;
+            }
+        }
+
+        function parseCsvRows(text, delimiter) {
+            const rows = [];
+            let row = [];
+            let field = '';
+            let inQuotes = false;
+
+            for (let i = 0; i < text.length; i++) {
+                const ch = text[i];
+                const next = text[i + 1];
+
+                if (inQuotes) {
+                    if (ch === '"' && next === '"') {
+                        field += '"';
+                        i++;
+                    } else if (ch === '"') {
+                        inQuotes = false;
+                    } else {
+                        field += ch;
+                    }
+                } else {
+                    if (ch === '"') {
+                        inQuotes = true;
+                    } else if (ch === delimiter) {
+                        row.push(field);
+                        field = '';
+                    } else if (ch === '\r' && next === '\n') {
+                        row.push(field);
+                        rows.push(row);
+                        row = [];
+                        field = '';
+                        i++;
+                    } else if (ch === '\n' || ch === '\r') {
+                        row.push(field);
+                        rows.push(row);
+                        row = [];
+                        field = '';
+                    } else {
+                        field += ch;
+                    }
+                }
+            }
+            if (field.length > 0 || row.length > 0) {
+                row.push(field);
+                rows.push(row);
+            }
+            return rows;
+        }
+
+        function exportCSV() {
+            if (dbRecords.length === 0) {
+                showToast('Экспорттау үшін базада жазба болуы керек.', 'warn');
+                return;
+            }
+            const headers = [
+                'ID', 'Мәтін', 'Қайнар көз', 'Сала', 'Қате түрі',
+                'Дұрыс ақпарат', 'Бастапқы дереккөз', 'Тексеру күні',
+                'Сенімділік балы', 'Тексерген адам'
+            ];
+            const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+            const lines = [
+                headers.map(esc).join(','),
+                ...dbRecords.map(r => [
+                    r.id, r.text, r.source, r.field, r.errorType,
+                    r.correctInfo, r.primarySource, r.date, r.score, r.reviewer
+                ].map(esc).join(','))
+            ];
+            downloadFile('\uFEFF' + lines.join('\r\n'), 'qate_aqparattar_bazasy.csv', 'text/csv;charset=utf-8;');
+            showToast('CSV файлы жүктелді (Excel үшін дайын).', 'success');
+        }
+
+        function exportJSON() {
+            const payload = { version: 2, records: dbRecords, textbooks: textbooks };
+            downloadFile(JSON.stringify(payload, null, 2), 'verif_proto_backup.json', 'application/json;charset=utf-8;');
+            showToast('JSON сақтық көшірмесі сақталды.', 'success');
+        }
+
+        function handleJsonFileUpload(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (Array.isArray(parsed)) {
+                        dbRecords = parsed;
+                    } else if (parsed && Array.isArray(parsed.records)) {
+                        dbRecords = parsed.records;
+                        if (Array.isArray(parsed.textbooks)) {
+                            textbooks = parsed.textbooks;
+                            saveBooks();
+                            renderCatalog();
+                            populateCatalogDropdown();
+                        }
+                    } else {
+                        throw new Error('Invalid JSON');
+                    }
+                    saveDb();
+                    renderDatabase();
+                    showToast(`JSON-нан ${dbRecords.length} жазба сәтті жүктелді.`, 'success');
+                } catch (err) {
+                    showToast('JSON файлының пішімі дұрыс емес.', 'error');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file, 'UTF-8');
+        }
+
+        function downloadFile(content, filename, mimeType) {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        /* =========================================================
+           9. TAB 4: TEXTBOOK CATALOG
+           ========================================================= */
+        function renderCatalog() {
+            document.getElementById('nav-books-count').textContent = textbooks.length;
+            const q = document.getElementById('bookSearch').value.trim().toLowerCase();
+            const fField = document.getElementById('bookFilterField').value;
+
+            const filtered = textbooks.filter(b => {
+                if (fField && b.field !== fField) return false;
+                if (q && !`${b.citation} ${b.field} ${b.type}`.toLowerCase().includes(q)) return false;
+                return true;
+            });
+
+            const grid = document.getElementById('catalogGrid');
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="card" style="grid-column:1/-1;text-align:center;color:var(--muted);">Оқулық табылмады.</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(b => `
+                <div class="db-card">
+                    <div>
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+                            <span class="model-pill" style="background:var(--primary-soft);color:var(--primary);">${escapeHtml(b.type)}</span>
+                            <span style="font-size:11.5px;color:var(--muted);font-weight:600;">${escapeHtml(b.id)}</span>
+                        </div>
+                        <p style="font-size:13.5px;font-weight:700;color:var(--text);margin-bottom:6px;">${escapeHtml(b.citation)}</p>
+                        <p style="font-size:12px;color:var(--muted);">Сала: ${escapeHtml(b.field)}</p>
+                    </div>
+                    <div style="display:flex;gap:8px;border-top:1px solid var(--border);padding-top:10px;flex-wrap:wrap;">
+                        <button type="button" class="btn btn-outline btn-sm" onclick="copyText('${escapeJs(b.citation)}')">Сілтемені көшіру</button>
+                        <button type="button" class="btn btn-soft btn-sm" onclick="sendBookToResult('${escapeJs(b.citation)}')">2-қадамға жіберу</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function populateCatalogDropdown() {
+            const sel = document.getElementById('catalogQuickSelect');
+            sel.innerHTML = '<option value="">+ Каталогтан таңдау...</option>' +
+                textbooks.map(b => `<option value="${escapeHtml(b.citation)}">${escapeHtml(b.citation.slice(0, 58))}...</option>`).join('');
+        }
+
+        function applyCatalogToResult(val) {
+            if (!val) return;
+            document.getElementById('regPrimarySource').value = val;
+            document.getElementById('catalogQuickSelect').selectedIndex = 0;
+            showToast('Оқулық «Бастапқы дереккөз» өрісіне қойылды.', 'success');
+        }
+
+        function sendBookToResult(citation) {
+            document.getElementById('regPrimarySource').value = citation;
+            showToast('Дереккөз 2-қойындыдағы «Бастапқы дереккөз» өрісіне қойылды.', 'success');
+            if (currentEvaluation) switchTab('result');
+        }
+
+        function openAddBookModal() {
+            document.getElementById('newBookTitle').value = '';
+            document.getElementById('addBookModal').classList.add('open');
+        }
+
+        function closeAddBookModal() {
+            document.getElementById('addBookModal').classList.remove('open');
+        }
+
+        function saveNewBook(e) {
+            e.preventDefault();
+            const citation = document.getElementById('newBookTitle').value.trim();
+            const field = document.getElementById('newBookField').value;
+            const type = document.getElementById('newBookType').value;
+            if (!citation) return;
+
+            textbooks.unshift({
+                id: `BK-${String(textbooks.length + 1).padStart(2, '0')}`,
+                citation,
+                field,
+                type
+            });
+            saveBooks();
+            renderCatalog();
+            populateCatalogDropdown();
+            closeAddBookModal();
+            showToast('Жаңа оқулық каталогқа қосылды.', 'success');
+        }
+
+        /* =========================================================
+           10. UTILITIES (COPY, ESCAPE, TOAST)
+           ========================================================= */
+        function copyText(text) {
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                showToast('Сілтеме алмасу буферіне көшірілді.', 'success');
+            } catch (e) {
+                showToast('Көшіру мүмкін болмады.', 'error');
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function escapeJs(str) {
+            return String(str ?? '')
+                .replace(/\\/g, '\\\\')
+                .replace(/'/g, "\\'")
+                .replace(/"/g, '&quot;')
+                .replace(/\n/g, ' ');
+        }
+
+        let toastTimer = null;
+        function showToast(msg, type = 'info') {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.className = `toast show toast-${type}`;
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                el.classList.remove('show');
+            }, 3400);
+        }
+
+        /* =========================================================
+           UI: page titles, global search, dashboard statistics
+           ========================================================= */
+        const PAGE_TITLES = {
+            verify: 'Тұжырымды тексеру',
+            result: 'Нәтиже және балл',
+            database: 'Қате ақпараттар базасы',
+            catalog: 'Оқулықтар каталогы',
+            reference: 'Анықтамалық (E1–E7)'
+        };
+
+        function globalSearchGo(e) {
+            if (e.key !== 'Enter') return;
+            const q = e.target.value;
+            switchTab('database');
+            const s = document.getElementById('dbSearch');
+            if (s) { s.value = q; renderDatabase(); }
+        }
+
+        const FIELD_LIST = [
+            { full: 'Алгебра, анализ және ықтималдықтар теориясы', short: 'Алгебра және анализ', color: '#3f8fc4' },
+            { full: 'Геометрия және математика тарихы', short: 'Геометрия және тарих', color: '#2f8794' },
+            { full: 'Математиканы оқыту әдістемесі және білім беру ғылымы', short: 'Оқыту әдістемесі', color: '#8b84c9' }
+        ];
+        const BAR_COLORS = ['#c2dcea', '#93c9d8', '#6cb4c4', '#2f8094', '#7aa3d3', '#5382bb', '#6f6ab5'];
+
+        function updateDashStats() {
+            try {
+                const recs = Array.isArray(dbRecords) ? dbRecords : [];
+                const n = recs.length;
+                const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+
+                const counts = {};
+                ['E1', 'E2', 'E3', 'E4', 'E5', 'E6', 'E7'].forEach(k => counts[k] = 0);
+                recs.forEach(r => { if (counts[r.errorType] !== undefined) counts[r.errorType]++; });
+                const topKey = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0];
+                const topCnt = n ? counts[topKey] : 0;
+                const avg = n ? recs.reduce((s, r) => s + (Number(r.score) || 0), 0) / n : 0;
+                const usedFields = FIELD_LIST.filter(f => recs.some(r => r.field === f.full));
+                const emptyField = FIELD_LIST.filter(f => !recs.some(r => r.field === f.full)).map(f => f.short);
+
+                setText('dsTotal', String(n));
+                setText('dsTop', n ? topKey : '—');
+                setText('dsTopSub', n ? `${topCnt} жазба (${(topCnt / n * 100).toFixed(1).replace('.', ',')}%)` : 'жазба жоқ');
+                setText('dsAvg', n ? avg.toFixed(1).replace('.', ',') : '—');
+                setText('dsFields', `${usedFields.length} / ${FIELD_LIST.length}`);
+                setText('dsFieldsSub', emptyField.length ? 'Жазбасы жоқ: ' + emptyField.join(', ') : 'барлық сала қамтылған');
+
+                const bars = document.getElementById('chartTypes');
+                const lbls = document.getElementById('chartTypeLabels');
+                if (bars && lbls) {
+                    const max = Math.max(1, ...Object.values(counts));
+                    bars.innerHTML = Object.keys(counts).map((k, i) => {
+                        const h = counts[k] ? Math.max(10, Math.round(counts[k] / max * 135)) : 6;
+                        return `<div class="bar-col"><span class="bar-val">${counts[k]}</span><div class="bar" style="height:${h}px;background:linear-gradient(180deg,${BAR_COLORS[i]},${BAR_COLORS[i]}cc)"></div></div>`;
+                    }).join('');
+                    lbls.innerHTML = Object.keys(counts).map(k => `<div class="bar-lbl">${k}</div>`).join('');
+                }
+
+                const svg = document.getElementById('donutFields');
+                const legend = document.getElementById('donutLegend');
+                if (svg && legend) {
+                    const R = 40, C = 2 * Math.PI * R;
+                    let off = 0, parts = '';
+                    FIELD_LIST.forEach(f => {
+                        const c = recs.filter(r => r.field === f.full).length;
+                        if (!c || !n) return;
+                        const len = c / n * C;
+                        parts += `<circle cx="60" cy="60" r="${R}" fill="none" stroke="${f.color}" stroke-width="20" stroke-dasharray="${len.toFixed(2)} ${(C - len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 60 60)"/>`;
+                        off += len;
+                    });
+                    svg.innerHTML = `<circle cx="60" cy="60" r="${R}" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="20"/>` + parts +
+                        `<circle cx="60" cy="60" r="29" fill="rgba(236,244,250,.85)"/><text x="60" y="58" text-anchor="middle" font-size="17" font-weight="800" fill="#1c3249">${n}</text><text x="60" y="72" text-anchor="middle" font-size="8" font-weight="600" fill="#4f647e">жазба</text>`;
+                    legend.innerHTML = FIELD_LIST.map(f => {
+                        const c = recs.filter(r => r.field === f.full).length;
+                        const p = n ? Math.round(c / n * 100) : 0;
+                        return `<li><i style="background:${f.color}"></i>${f.short}<b>${p}%</b></li>`;
+                    }).join('');
+                }
+            } catch (err) { /* statistics are decorative: never break the app */ }
+        }
+
+        (function wrapRenderDatabase() {
+            const _orig = renderDatabase;
+            renderDatabase = function () {
+                const r = _orig.apply(this, arguments);
+                updateDashStats();
+                return r;
+            };
+        })();
+
+    </script>
+
+<script id="coloros-motion-js">
+/* ColorOS-style motion helpers: sliding tab indicator, exit transition, count-up numbers.
+   Progressive enhancement only: the app works identically if this script fails. */
+(function () {
+    'use strict';
+    var mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+    var bar = document.querySelector('.tabs-bar');
+    var ind = null, leaveTimer = null, flashTimer = null;
+
+    /* ---- sliding indicator ---- */
+    function placeIndicator(btn, instant) {
+        if (!bar) return;
+        btn = btn || bar.querySelector('.tab-btn.active');
+        if (!btn || !btn.offsetWidth) return;
+        if (!ind) {
+            ind = document.createElement('span');
+            ind.className = 'cs-tab-ind';
+            bar.insertBefore(ind, bar.firstChild);
+        }
+        if (instant) ind.style.transition = 'none';
+        ind.style.width = btn.offsetWidth + 'px';
+        ind.style.height = btn.offsetHeight + 'px';
+        ind.style.transform = 'translate3d(' + btn.offsetLeft + 'px,' + btn.offsetTop + 'px,0)';
+        if (instant) { void ind.offsetWidth; ind.style.transition = ''; }
+        bar.classList.add('cs-ind-ready');
+        if (bar.scrollWidth > bar.clientWidth + 2) {
+            var left = Math.max(0, btn.offsetLeft - (bar.clientWidth - btn.offsetWidth) / 2);
+            try { bar.scrollTo({ left: left, behavior: mq.matches ? 'auto' : 'smooth' }); } catch (e) { bar.scrollLeft = left; }
+        }
+    }
+
+    /* ---- replay list/chart entrance animations (class lives ~1s) ---- */
+    function flashList() {
+        document.body.classList.add('cs-listfx');
+        clearTimeout(flashTimer);
+        flashTimer = setTimeout(function () { document.body.classList.remove('cs-listfx'); }, 1400);
+    }
+
+    function animateTitle() {
+        var t = document.getElementById('pageTitle');
+        if (!t || mq.matches) return;
+        t.classList.remove('cs-title');
+        void t.offsetWidth;
+        t.classList.add('cs-title');
+    }
+
+    /* ---- count-up numbers ---- */
+    var obs = null;
+    function parseNum(t) {
+        var m = String(t).trim().match(/^(-?\d+)(?:([.,])(\d+))?$/);
+        if (!m) return null;
+        return { v: parseFloat(m[1] + (m[3] ? '.' + m[3] : '')), dec: m[3] ? m[3].length : 0, sep: m[2] || '.' };
+    }
+    function fmt(v, info) {
+        var s = v.toFixed(info.dec);
+        return info.sep === ',' ? s.replace('.', ',') : s;
+    }
+    function put(el, txt) {
+        if (el.textContent !== txt) { el.textContent = txt; if (obs) obs.takeRecords(); }
+    }
+    function run(el, from, info) {
+        cancelAnimationFrame(el.__csRaf);
+        var to = info.v;
+        if (mq.matches || from === to) { el.__csShown = to; put(el, fmt(to, info)); return; }
+        var t0 = performance.now();
+        var dur = Math.min(1200, 600 + Math.abs(to - from) * 18);
+        (function tick(now) {
+            var p = Math.min(1, (now - t0) / dur);
+            var e = 1 - Math.pow(1 - p, 4);
+            var v = p >= 1 ? to : from + (to - from) * e;
+            el.__csShown = v;
+            put(el, fmt(v, info));
+            if (p < 1) el.__csRaf = requestAnimationFrame(tick);
+        })(t0);
+    }
+    function setupCounters() {
+        var els = document.querySelectorAll('#kpiTotal, #dsTotal, #resultScoreNum, .kpi-val, .tab-count');
+        if (!window.MutationObserver) return;
+        obs = new MutationObserver(function (muts) {
+            var seen = [];
+            muts.forEach(function (m) {
+                var el = m.target.nodeType === 1 ? m.target : m.target.parentElement;
+                while (el && !el.__csTracked) el = el.parentElement;
+                if (el && seen.indexOf(el) < 0) seen.push(el);
+            });
+            seen.forEach(function (el) {
+                var info = parseNum(el.textContent);
+                el.__csInfo = info;
+                if (!info) { el.__csShown = null; return; }
+                var from = typeof el.__csShown === 'number' ? el.__csShown : 0;
+                run(el, from, info);
+            });
+        });
+        els.forEach(function (el) {
+            el.__csTracked = true;
+            var info = parseNum(el.textContent);
+            el.__csInfo = info;
+            el.__csShown = info ? info.v : null;
+            obs.observe(el, { childList: true, characterData: true, subtree: true });
+        });
+    }
+    function replayCounters(panel) {
+        if (!panel || mq.matches) return;
+        panel.querySelectorAll('.kpi-val').forEach(function (el) {
+            if (el.__csInfo) run(el, 0, el.__csInfo);
+        });
+    }
+
+    /* ---- wrap switchTab with an exit transition ---- */
+    var origSwitch = window.switchTab;
+    if (typeof origSwitch === 'function') {
+        window.switchTab = function (tabId) {
+            var cur = document.querySelector('.tab-panel.active');
+            var next = document.getElementById('tab-' + tabId);
+            var btn = document.getElementById('tab-btn-' + tabId);
+            if (!cur || !next || cur === next) { origSwitch(tabId); return; }
+            if (btn) placeIndicator(btn);
+            if (mq.matches) { origSwitch(tabId); placeIndicator(); return; }
+            clearTimeout(leaveTimer);
+            cur.classList.add('cs-leave');
+            leaveTimer = setTimeout(function () {
+                cur.classList.remove('cs-leave');
+                flashList();
+                origSwitch(tabId);
+                placeIndicator();
+                animateTitle();
+                setTimeout(function () { replayCounters(next); }, 180);
+            }, 150);
+        };
+    }
+
+    /* ---- filters re-render lists: replay the entrance on change ---- */
+    document.addEventListener('change', function (e) {
+        if (e.target && e.target.matches && e.target.matches('#dbFilterField, #dbFilterError, #dbFilterModel, #bookFilterField')) flashList();
+    });
+    /* iOS Safari needs a touch listener for :active press feedback */
+    document.addEventListener('touchstart', function () {}, { passive: true });
+
+    function init() {
+        setupCounters();
+        placeIndicator(null, true);
+        flashList();
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { placeIndicator(null, true); });
+        if (window.ResizeObserver && bar) new ResizeObserver(function () { placeIndicator(null, true); }).observe(bar);
+        window.addEventListener('resize', function () { placeIndicator(null, true); });
+        window.addEventListener('load', function () { placeIndicator(null, true); });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+
+</body>
+</html>
