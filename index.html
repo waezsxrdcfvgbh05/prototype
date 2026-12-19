@@ -1727,11 +1727,11 @@ tbody tr { transition: background-color .25s ease; }
             </button>
             <button type="button" class="tab-btn" id="tab-btn-database" onclick="switchTab('database')">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg><span>3. Қате ақпараттар базасы</span>
-                <span id="nav-db-count" class="tab-count">7</span>
+                <span id="nav-db-count" class="tab-count">18</span>
             </button>
             <button type="button" class="tab-btn" id="tab-btn-catalog" onclick="switchTab('catalog')">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h9a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h9"/></svg><span>4. Оқулықтар каталогы</span>
-                <span id="nav-books-count" class="tab-count">6</span>
+                <span id="nav-books-count" class="tab-count">16</span>
             </button>
             <button type="button" class="tab-btn" id="tab-btn-reference" onclick="switchTab('reference')">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".6"/></svg><span>5. Анықтамалық (E1–E7)</span>
@@ -1930,7 +1930,7 @@ tbody tr { transition: background-color .25s ease; }
                                 <h3 class="card-title">Қате ақпараттар базасына тіркеу (Кесте В.1 форматы)</h3>
                                 <p class="card-sub">Lewandowsky et al. қағидасы бойынша «Дұрыс ақпарат» және «Бастапқы дереккөз» міндетті түрде көрсетіледі</p>
                             </div>
-                            <span id="nextIdPreview" class="code-pill code-E4">ID: ERR-028</span>
+                            <span id="nextIdPreview" class="code-pill code-E4">ID: ERR-019</span>
                         </div>
 
                         <form id="registerErrorForm" onsubmit="registerErrorFromResult(event)">
@@ -2006,7 +2006,7 @@ tbody tr { transition: background-color .25s ease; }
                         <div class="kpi-lbl">Барлық қате жазбалар</div>
                     </div>
                     <div class="kpi-card">
-                        <div id="kpiTopErr" class="kpi-val" style="color:var(--red);">E2 — 9 (64,3%)</div>
+                        <div id="kpiTopErr" class="kpi-val" style="color:var(--red);">E2 — 13 (72,2%)</div>
                         <div class="kpi-lbl">Ең жиі қате түрі</div>
                     </div>
                     <div class="kpi-card">
@@ -2241,7 +2241,7 @@ tbody tr { transition: background-color .25s ease; }
                 <div class="card">
                     <h2 class="card-title" style="margin-bottom:8px;">Интернетсіз (Offline) қолдану нұсқаулығы</h2>
                     <p style="font-size:13.5px;color:#334155;line-height:1.6;">
-                        Бұл прототип бір ғана HTML файлынан тұрады және сыртқы кітапханаларды қажет етпейді. Барлық 14 тексерілген қате жазба мен 13 дереккөз каталогы бастапқы күйінде кіріктірілген. Өзгерістер браузер жадында (<code>localStorage</code>) автоматты сақталады; басқа компьютерге тасымалдау үшін <strong>«JSON сақтық көшірме»</strong> немесе <strong>«CSV экспорт»</strong> батырмаларын пайдаланыңыз.
+                        Бұл прототип бір ғана HTML файлынан тұрады және сыртқы кітапханаларды қажет етпейді. Барлық 18 тексерілген қате жазба мен 16 дереккөз каталогы бастапқы күйінде кіріктірілген. Өзгерістер браузер жадында (<code>localStorage</code>) автоматты сақталады; басқа компьютерге тасымалдау үшін <strong>«JSON сақтық көшірме»</strong> немесе <strong>«CSV экспорт»</strong> батырмаларын пайдаланыңыз.
                     </p>
                 </div>
             </section>
@@ -2277,7 +2277,7 @@ tbody tr { transition: background-color .25s ease; }
                 <p class="card-sub" style="margin-bottom:10px;">
                     Егер браузер файл таңдау терезесін бұғаттаса, <code>qate_aqparattar_bazasy.csv</code> файлын Блокнот/Excel-де ашып, мәтінін осында көшіріп қойыңыз (10 баған, үтір немесе нүктелі үтірмен бөлінген).
                 </p>
-                <textarea id="csvPasteTextarea" class="textarea" rows="8" placeholder="ID,Мәтін,Қайнар көз,Сала,Қате түрі,Дұрыс ақпарат,Бастапқы дереккөз,Тексеру күні,Сенімділік балы,Тексерген адам&#10;ERR-028,..."></textarea>
+                <textarea id="csvPasteTextarea" class="textarea" rows="8" placeholder="ID,Мәтін,Қайнар көз,Сала,Қате түрі,Дұрыс ақпарат,Бастапқы дереккөз,Тексеру күні,Сенімділік балы,Тексерген адам&#10;ERR-019,..."></textarea>
             </div>
             <div class="modal-foot">
                 <button type="button" class="btn btn-outline" onclick="closeCsvPasteModal()">Бас тарту</button>
@@ -2356,7 +2356,7 @@ tbody tr { transition: background-color .25s ease; }
     <!-- ==================== VANILLA JAVASCRIPT (100% OFFLINE) ==================== -->
     <script>
         /* =========================================================
-           1. FRESH STORAGE KEYS & DEFAULT 7 VERIFIED RECORDS
+           1. FRESH STORAGE KEYS & DEFAULT 18 VERIFIED RECORDS
            ========================================================= */
         const DB_STORAGE_KEY = 'verif_proto_db_v4';
         const BOOKS_STORAGE_KEY = 'verif_proto_books_v3';
@@ -2456,7 +2456,7 @@ tbody tr { transition: background-color .25s ease; }
                 primarySource: "Gårding L., Hörmander L. Why is there no Nobel Prize in mathematics? // The Mathematical Intelligencer. – 1985. – Vol. 7(3). – P. 73–74.",
                 date: "2026-12-19",
                 score: 7,
-                reviewer: "Советдин Темірлан"
+                reviewer: "Оралбек Ернат"
             },
             {
                 id: "ERR-009",
@@ -2468,7 +2468,7 @@ tbody tr { transition: background-color .25s ease; }
                 primarySource: "Falbo C. The Golden Ratio: A Contrary Viewpoint // The College Mathematics Journal. – 2005. – Vol. 36(2). – P. 123–134.",
                 date: "2026-12-19",
                 score: 7,
-                reviewer: "Советдин Темірлан"
+                reviewer: "Оралбек Ернат"
             },
             {
                 id: "ERR-010",
@@ -2480,7 +2480,7 @@ tbody tr { transition: background-color .25s ease; }
                 primarySource: "BIPM. The International System of Units (SI Brochure). – 9th ed. – 2019.",
                 date: "2026-12-19",
                 score: 7,
-                reviewer: "Советдин Темірлан"
+                reviewer: "Оралбек Ернат"
             },
             {
                 id: "ERR-011",
@@ -2492,7 +2492,7 @@ tbody tr { transition: background-color .25s ease; }
                 primarySource: "Stock M., Davis R., de Mirandés E., Milton M.J.T. The revision of the SI — the result of three decades of progress in metrology // Metrologia. – 2019. – Vol. 56(2). – Art. 022001. DOI: 10.1088/1681-7575/ab0013.",
                 date: "2026-12-19",
                 score: 6,
-                reviewer: "Советдин Темірлан"
+                reviewer: "Оралбек Ернат"
             },
             {
                 id: "ERR-012",
@@ -2504,7 +2504,7 @@ tbody tr { transition: background-color .25s ease; }
                 primarySource: "Masters K. Edgar Dale's Pyramid of Learning in medical education: A literature review // Medical Teacher. – 2013. – Vol. 35(11). – P. e1584–e1593. DOI: 10.3109/0142159X.2013.800636.",
                 date: "2026-12-19",
                 score: 6,
-                reviewer: "Советдин Темірлан"
+                reviewer: "Оралбек Ернат"
             },
             {
                 id: "ERR-013",
@@ -2516,7 +2516,7 @@ tbody tr { transition: background-color .25s ease; }
                 primarySource: "Zhang Y., Wang P., Jia W., Zhang A., Chen G. Dynamic visualization by GeoGebra for mathematics learning: a meta-analysis of 20 years of research // Journal of Research on Technology in Education. – 2023. DOI: 10.1080/15391523.2023.2250886.",
                 date: "2026-12-19",
                 score: 6,
-                reviewer: "Советдин Темірлан"
+                reviewer: "Оралбек Ернат"
             },
             {
                 id: "ERR-014",
@@ -2528,7 +2528,7 @@ tbody tr { transition: background-color .25s ease; }
                 primarySource: "Zhang Y., Wang P., Jia W., Zhang A., Chen G. Dynamic visualization by GeoGebra for mathematics learning: a meta-analysis of 20 years of research // Journal of Research on Technology in Education. – 2023. DOI: 10.1080/15391523.2023.2250886. Cantürk-Günhan B., Açan H. The effect of using dynamic geometry software on the success of geometry: a meta-analysis study // Turkish Journal of Computer and Mathematics Education. – 2016. – Vol. 7(1). – P. 1–23.",
                 date: "2026-12-19",
                 score: 6,
-                reviewer: "Советдин Темірлан"
+                reviewer: "Оралбек Ернат"
             }
             ,{
                 id: "ERR-015",
@@ -2540,7 +2540,7 @@ tbody tr { transition: background-color .25s ease; }
                 primarySource: "Rudin W. Principles of Mathematical Analysis. – 3rd ed. – McGraw-Hill, 1976 (5-тарау, Теорема 5.2). Larson R., Hodgkins A.V. College Algebra and Calculus: An Applied Approach. – Brooks/Cole, Cengage Learning, 2010.",
                 date: "2026-12-19",
                 score: 6,
-                reviewer: "Советдин Темірлан"
+                reviewer: "Орынбасарұлы Серікбол"
             }
             ,{
                 id: "ERR-016",
@@ -2552,7 +2552,7 @@ tbody tr { transition: background-color .25s ease; }
                 primarySource: "Sister Mary Thomas à Kempis // The Mathematics Teacher. – 1966. – P. 667–668 (Archibald-тың Brown University мұрағатындағы хаты талқыланған).",
                 date: "2026-12-19",
                 score: 6,
-                reviewer: "Советдин Темірлан"
+                reviewer: "Орынбасарұлы Серікбол"
             }
             ,{
                 id: "ERR-017",
@@ -2564,7 +2564,7 @@ tbody tr { transition: background-color .25s ease; }
                 primarySource: "Abel Prize — The Norwegian Academy of Science and Letters (abelprize.no). Fields Medal — International Mathematical Union (mathunion.org).",
                 date: "2026-12-19",
                 score: 3,
-                reviewer: "Советдин Темірлан"
+                reviewer: "Орынбасарұлы Серікбол"
             }
             ,{
                 id: "ERR-018",
@@ -2576,7 +2576,7 @@ tbody tr { transition: background-color .25s ease; }
                 primarySource: "Juandi D., Kusumah Y.S., Tamur M., Perbowo K.S., Wijaya T.T. A meta-analysis of Geogebra software decade of assisted mathematics learning: what to learn and where to go? // Heliyon. – 2021. – Vol. 7(5). – Art. e06953. DOI: 10.1016/j.heliyon.2021.e06953.",
                 date: "2026-12-19",
                 score: 6,
-                reviewer: "Советдин Темірлан"
+                reviewer: "Орынбасарұлы Серікбол"
             }
         ];
 
@@ -2809,6 +2809,7 @@ tbody tr { transition: background-color .25s ease; }
             mergeGeminiDefaults();
             fixGeminiSourceLabel();
             fixChatGptSourceLabel();
+            fixReviewerLabels();
         }
 
         /* One-time merge: adds the ChatGPT records (and their source catalog entries)
@@ -2902,6 +2903,31 @@ tbody tr { transition: background-color .25s ease; }
                     if (r.source === 'ChatGPT (веб-чат, 2026-12-19)') r.source = 'ChatGPT (тегін деңгей, веб-чат, 2026-12-19)';
                 });
                 saveDb();
+                localStorage.setItem(FLAG, '1');
+            } catch (e) {}
+        }
+
+        /* One-time migration: aligns reviewer names of the default ChatGPT and Gemini
+           records with Table V.2 (does not touch custom records added by the user). */
+        function fixReviewerLabels() {
+            const FLAG = 'verif_proto_reviewer_labels_v1';
+            try {
+                if (localStorage.getItem(FLAG)) return;
+                const defaultByText = new Map(
+                    DEFAULT_ERROR_DATABASE.map(d => [String(d.text).trim(), d.reviewer])
+                );
+                let changed = false;
+                dbRecords.forEach(r => {
+                    const key = String(r.text).trim();
+                    if (defaultByText.has(key) && r.reviewer === 'Советдин Темірлан') {
+                        const target = defaultByText.get(key);
+                        if (r.reviewer !== target) {
+                            r.reviewer = target;
+                            changed = true;
+                        }
+                    }
+                });
+                if (changed) saveDb();
                 localStorage.setItem(FLAG, '1');
             } catch (e) {}
         }
