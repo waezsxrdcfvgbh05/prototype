@@ -2,7 +2,7 @@
 <html lang="kk">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Ғылыми ақпаратты верификациялау прототипі</title>
     <style>
         /* =========================================================
@@ -875,8 +875,9 @@
             .kpi-mini-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .result-hero { flex-direction: column; align-items: flex-start; }
         }
-    </style>
-    <style id="modern-theme">
+    
+/* ---- theme layer ---- */
+
 /* =========================================================
    MODERN THEME — frosted blue-grey glass, navy sidebar, teal accents
    (appended after the base styles, overrides tokens and components)
@@ -1438,9 +1439,9 @@ tbody tr:hover { background: rgba(255, 255, 255, 0.45); }
 
 .toast { top: 86px; right: 24px; bottom: auto; border-radius: 18px; z-index: 80; }
 
-    </style>
+    
+/* ---- theme layer ---- */
 
-<style id="coloros-motion">
 /* =========================================================
    COLOROS-STYLE MOTION LAYER (spring physics, GPU-only properties)
    Appended last so it refines the theme without touching the layout.
@@ -1700,6 +1701,89 @@ tbody tr { transition: background-color .25s ease; }
         transition-duration: .001ms !important;
         transition-delay: 0s !important;
     }
+}
+
+/* =========================================================
+   HIGH-REFRESH PERFORMANCE (120 FPS budget = 8.3 ms per frame)
+   Real-time backdrop blur is the most expensive effect on phones, so touch
+   devices and small screens get the same frosted look from solid translucency.
+   ========================================================= */
+@media (max-width: 1100px), (hover: none) {
+    .card, .criteria-card, .kpi-card, .db-card, .table-wrap, .kpi-mini,
+    .bottom-bar, .modal-backdrop, .modal-backdrop.open {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+    .card, .criteria-card, .db-card, .kpi-mini, .table-wrap { background-color: rgba(255, 255, 255, 0.66); }
+    .bottom-bar { background: rgba(236, 244, 250, 0.95); }
+    .modal-backdrop.open { background: rgba(15, 23, 42, 0.52); }
+    body::before { display: none; }
+}
+/* animated elements are promoted to their own layer only while they move */
+.tab-panel.active > *, .cs-listfx .bar, .cs-tab-ind { backface-visibility: hidden; }
+.sidebar { contain: layout paint; }
+.cs-fps {
+    position: fixed;
+    top: max(10px, env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9999;
+    padding: 5px 12px;
+    border-radius: 999px;
+    pointer-events: none;
+    background: rgba(10, 20, 34, 0.86);
+    color: #7cffb2;
+    font: 700 12px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+    letter-spacing: .2px;
+}
+.cs-fps.low { color: #ffd166; }
+.cs-fps.bad { color: #ff7b7b; }
+
+/* ---- v6 additions ---- */
+.file-label-btn:focus-within { outline: 3px solid rgba(255,255,255,.9); outline-offset: 2px; box-shadow: 0 0 0 5px rgba(42,116,130,.55); }
+.main-content { padding-bottom: calc(var(--bb-h, 96px) + 28px); }
+.cs-card-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.cs-note { margin-top: 10px; padding: 9px 12px; border-radius: 14px; font-size: 12.5px; font-weight: 600; background: var(--amber-soft); border: 1px solid var(--amber-border); color: #8a4b04; }
+.cs-ok { background: var(--green-soft); border-color: var(--green-border); color: #166534; }
+.cs-ok .btn { margin-left: 8px; }
+.modal-box .grid-2 { margin-bottom: 12px; }
+@media (max-width: 1100px) {
+    .side-card { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex: 1 1 100%; margin: 0; padding: 10px 12px; border-radius: 18px; }
+    .side-card h4, .side-card .side-note, .side-card .scale-row:nth-of-type(n+4) { display: none; }
+    .side-card .scale-row { margin: 0; }
+    .side-card .btn { width: auto; margin: 0 0 0 auto; }
+}
+
+/* ---- phone bottom tab bar ---- */
+.mtabs { display: none; }
+@media (max-width: 768px) {
+    .sidebar .tabs-bar { display: none; }
+    .mtabs {
+        display: flex; position: fixed; left: 10px; right: 10px; z-index: 70;
+        bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+        padding: 6px; border-radius: 28px;
+        background: rgba(30, 48, 71, 0.95);
+        box-shadow: 0 14px 34px rgba(10, 22, 40, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+        transition: transform .55s var(--spring), opacity .3s ease;
+    }
+    .mtab {
+        flex: 1; position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 3px;
+        padding: 8px 2px 7px; border: 0; background: none; color: #b9cde0; border-radius: 22px;
+        font: 600 10.5px/1.1 inherit; font-family: inherit; -webkit-tap-highlight-color: transparent;
+        transition: transform .6s var(--spring-pop), color .28s ease;
+    }
+    .mtab svg { width: 22px; height: 22px; }
+    .mtab.active { color: #173047; }
+    .mtab:active { transform: scale(.9); transition-duration: .12s; }
+    .mtab-ind {
+        position: absolute; top: 6px; bottom: 6px; left: 0; z-index: 0; pointer-events: none; border-radius: 22px;
+        background: linear-gradient(180deg, #eaf3f8, #b8d2dc); box-shadow: 0 6px 14px rgba(8, 22, 42, 0.35), inset 0 1px 0 #fff;
+        transition: transform .7s var(--spring), width .7s var(--spring);
+    }
+    #verifyBottomBar { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+    .main-content { padding-bottom: calc(var(--bb-h, 0px) + 128px); }
+    body.mt-kb .mtabs { transform: translateY(140%); opacity: 0; pointer-events: none; }
+    body.mt-kb #verifyBottomBar { bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
 }
 </style>
 
@@ -2185,7 +2269,7 @@ tbody tr { transition: background-color .25s ease; }
                                 <tr><td><span class="code-pill code-E4">E4</span></td><td><strong>Ескірген ақпарат</strong></td><td>Жаңартылған немесе теріске шығарылған деректі өзекті ретінде беру</td><td>1960 жылғы метр эталонын қазіргі стандарт деу</td></tr>
                                 <tr><td><span class="code-pill code-E5">E5</span></td><td><strong>Сандық қате</strong></td><td>Сан, өлшем бірлігі, формула немесе есептеу қатесі</td><td>м/с пен км/с өлшем бірліктерін шатастыру</td></tr>
                                 <tr><td><span class="code-pill code-E6">E6</span></td><td><strong>Логикалық қайшылық</strong></td><td>Жауаптың бөліктері бір-біріне қайшы немесе қорытынды дәлелге сай емес</td><td>Бір абзацта «0,999... = 1» және «тең емес» деу</td></tr>
-                                <tr><td><span class="code-pill code-E7">E7</span></td><td><strong>Жалған ғылыми тұжырым (миф)</strong></td><td>Кең тараған, бірақ ғылыми расталмаған пікірді ақиқат ретінде беру</td><td>«Нобель сыйлығы жеке дауға бола математикаға берілмейді»</td></tr>
+                                <tr><td><span class="code-pill code-E7">E7</span></td><td><strong>Жалған ғылыми тұжырым (миф)</strong></td><td>Кең тараған, бірақ ғылыми расталмаған пікірді ақиқат ретінде беру</td><td>«Нобель сыйлығы жеке себепке байланысты математикаға берілмейді»</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -2241,7 +2325,7 @@ tbody tr { transition: background-color .25s ease; }
                 <div class="card">
                     <h2 class="card-title" style="margin-bottom:8px;">Интернетсіз (Offline) қолдану нұсқаулығы</h2>
                     <p style="font-size:13.5px;color:#334155;line-height:1.6;">
-                        Бұл прототип бір ғана HTML файлынан тұрады және сыртқы кітапханаларды қажет етпейді. Барлық 18 тексерілген қате жазба мен 16 дереккөз каталогы бастапқы күйінде кіріктірілген. Өзгерістер браузер жадында (<code>localStorage</code>) автоматты сақталады; басқа компьютерге тасымалдау үшін <strong>«JSON сақтық көшірме»</strong> немесе <strong>«CSV экспорт»</strong> батырмаларын пайдаланыңыз.
+                        Бұл прототип бір ғана HTML файлынан тұрады және сыртқы кітапханаларды қажет етпейді. Барлық <span id="refDbCount">18</span> тексерілген қате жазба мен <span id="refBkCount">16</span> дереккөз каталогы бастапқы күйінде кіріктірілген. Өзгерістер браузер жадында (<code>localStorage</code>) автоматты сақталады; басқа компьютерге тасымалдау үшін <strong>«JSON сақтық көшірме»</strong> немесе <strong>«CSV экспорт»</strong> батырмаларын пайдаланыңыз.
                     </p>
                 </div>
             </section>
@@ -2356,10 +2440,13 @@ tbody tr { transition: background-color .25s ease; }
     <!-- ==================== VANILLA JAVASCRIPT (100% OFFLINE) ==================== -->
     <script>
         /* =========================================================
-           1. FRESH STORAGE KEYS & DEFAULT 18 VERIFIED RECORDS
+           1. FRESH STORAGE KEYS & DEFAULT 7 VERIFIED RECORDS
            ========================================================= */
-        const DB_STORAGE_KEY = 'verif_proto_db_v4';
-        const BOOKS_STORAGE_KEY = 'verif_proto_books_v3';
+        const DB_STORAGE_KEY = 'verif_proto_db_v6';
+        const BOOKS_STORAGE_KEY = 'verif_proto_books_v6';
+        const MIGRATED_KEY = 'verif_proto_migrated_v6', REVIEWER_KEY = 'verif_proto_reviewer', VERIFIED_KEY = 'verif_proto_verified_v6';
+        const DEFAULT_REVIEWER = 'Советдин Темірлан';
+        const ERR_TYPES = ['E1', 'E2', 'E3', 'E4', 'E5', 'E6', 'E7'];
 
         const DEFAULT_ERROR_DATABASE = [
             {
@@ -2456,7 +2543,7 @@ tbody tr { transition: background-color .25s ease; }
                 primarySource: "Gårding L., Hörmander L. Why is there no Nobel Prize in mathematics? // The Mathematical Intelligencer. – 1985. – Vol. 7(3). – P. 73–74.",
                 date: "2026-12-19",
                 score: 7,
-                reviewer: "Оралбек Ернат"
+                reviewer: "Советдин Темірлан"
             },
             {
                 id: "ERR-009",
@@ -2468,7 +2555,7 @@ tbody tr { transition: background-color .25s ease; }
                 primarySource: "Falbo C. The Golden Ratio: A Contrary Viewpoint // The College Mathematics Journal. – 2005. – Vol. 36(2). – P. 123–134.",
                 date: "2026-12-19",
                 score: 7,
-                reviewer: "Оралбек Ернат"
+                reviewer: "Советдин Темірлан"
             },
             {
                 id: "ERR-010",
@@ -2480,7 +2567,7 @@ tbody tr { transition: background-color .25s ease; }
                 primarySource: "BIPM. The International System of Units (SI Brochure). – 9th ed. – 2019.",
                 date: "2026-12-19",
                 score: 7,
-                reviewer: "Оралбек Ернат"
+                reviewer: "Советдин Темірлан"
             },
             {
                 id: "ERR-011",
@@ -2492,7 +2579,7 @@ tbody tr { transition: background-color .25s ease; }
                 primarySource: "Stock M., Davis R., de Mirandés E., Milton M.J.T. The revision of the SI — the result of three decades of progress in metrology // Metrologia. – 2019. – Vol. 56(2). – Art. 022001. DOI: 10.1088/1681-7575/ab0013.",
                 date: "2026-12-19",
                 score: 6,
-                reviewer: "Оралбек Ернат"
+                reviewer: "Советдин Темірлан"
             },
             {
                 id: "ERR-012",
@@ -2504,7 +2591,7 @@ tbody tr { transition: background-color .25s ease; }
                 primarySource: "Masters K. Edgar Dale's Pyramid of Learning in medical education: A literature review // Medical Teacher. – 2013. – Vol. 35(11). – P. e1584–e1593. DOI: 10.3109/0142159X.2013.800636.",
                 date: "2026-12-19",
                 score: 6,
-                reviewer: "Оралбек Ернат"
+                reviewer: "Советдин Темірлан"
             },
             {
                 id: "ERR-013",
@@ -2516,7 +2603,7 @@ tbody tr { transition: background-color .25s ease; }
                 primarySource: "Zhang Y., Wang P., Jia W., Zhang A., Chen G. Dynamic visualization by GeoGebra for mathematics learning: a meta-analysis of 20 years of research // Journal of Research on Technology in Education. – 2023. DOI: 10.1080/15391523.2023.2250886.",
                 date: "2026-12-19",
                 score: 6,
-                reviewer: "Оралбек Ернат"
+                reviewer: "Советдин Темірлан"
             },
             {
                 id: "ERR-014",
@@ -2528,7 +2615,7 @@ tbody tr { transition: background-color .25s ease; }
                 primarySource: "Zhang Y., Wang P., Jia W., Zhang A., Chen G. Dynamic visualization by GeoGebra for mathematics learning: a meta-analysis of 20 years of research // Journal of Research on Technology in Education. – 2023. DOI: 10.1080/15391523.2023.2250886. Cantürk-Günhan B., Açan H. The effect of using dynamic geometry software on the success of geometry: a meta-analysis study // Turkish Journal of Computer and Mathematics Education. – 2016. – Vol. 7(1). – P. 1–23.",
                 date: "2026-12-19",
                 score: 6,
-                reviewer: "Оралбек Ернат"
+                reviewer: "Советдин Темірлан"
             }
             ,{
                 id: "ERR-015",
@@ -2540,7 +2627,7 @@ tbody tr { transition: background-color .25s ease; }
                 primarySource: "Rudin W. Principles of Mathematical Analysis. – 3rd ed. – McGraw-Hill, 1976 (5-тарау, Теорема 5.2). Larson R., Hodgkins A.V. College Algebra and Calculus: An Applied Approach. – Brooks/Cole, Cengage Learning, 2010.",
                 date: "2026-12-19",
                 score: 6,
-                reviewer: "Орынбасарұлы Серікбол"
+                reviewer: "Советдин Темірлан"
             }
             ,{
                 id: "ERR-016",
@@ -2552,7 +2639,7 @@ tbody tr { transition: background-color .25s ease; }
                 primarySource: "Sister Mary Thomas à Kempis // The Mathematics Teacher. – 1966. – P. 667–668 (Archibald-тың Brown University мұрағатындағы хаты талқыланған).",
                 date: "2026-12-19",
                 score: 6,
-                reviewer: "Орынбасарұлы Серікбол"
+                reviewer: "Советдин Темірлан"
             }
             ,{
                 id: "ERR-017",
@@ -2564,7 +2651,7 @@ tbody tr { transition: background-color .25s ease; }
                 primarySource: "Abel Prize — The Norwegian Academy of Science and Letters (abelprize.no). Fields Medal — International Mathematical Union (mathunion.org).",
                 date: "2026-12-19",
                 score: 3,
-                reviewer: "Орынбасарұлы Серікбол"
+                reviewer: "Советдин Темірлан"
             }
             ,{
                 id: "ERR-018",
@@ -2576,7 +2663,7 @@ tbody tr { transition: background-color .25s ease; }
                 primarySource: "Juandi D., Kusumah Y.S., Tamur M., Perbowo K.S., Wijaya T.T. A meta-analysis of Geogebra software decade of assisted mathematics learning: what to learn and where to go? // Heliyon. – 2021. – Vol. 7(5). – Art. e06953. DOI: 10.1016/j.heliyon.2021.e06953.",
                 date: "2026-12-19",
                 score: 6,
-                reviewer: "Орынбасарұлы Серікбол"
+                reviewer: "Советдин Темірлан"
             }
         ];
 
@@ -2778,167 +2865,59 @@ tbody tr { transition: background-color .25s ease; }
             document.getElementById('regDate').value = new Date().toISOString().split('T')[0];
         });
 
-        function loadState() {
-            try {
-                const rawDb = localStorage.getItem(DB_STORAGE_KEY);
-                if (rawDb) {
-                    const parsed = JSON.parse(rawDb);
-                    dbRecords = Array.isArray(parsed) && parsed.length > 0 ? parsed : clone(DEFAULT_ERROR_DATABASE);
-                } else {
-                    dbRecords = clone(DEFAULT_ERROR_DATABASE);
-                    localStorage.setItem(DB_STORAGE_KEY, JSON.stringify(dbRecords));
-                }
-            } catch (e) {
-                dbRecords = clone(DEFAULT_ERROR_DATABASE);
+        function readJson(k) { try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v : null; } catch (e) { return null; } }
+        function maxNum(arr) { return Math.max(0, ...arr.map(r => parseInt(String(r.id).replace(/\D/g, ''), 10) || 0)); }
+        /* One migration for every older storage key (v2–v5 labels, v3/v4 data). Runs once, never overwrites user records. */
+        function migrateState() {
+            let db = readJson(DB_STORAGE_KEY), bk = readJson(BOOKS_STORAGE_KEY), done = false;
+            try { done = !!localStorage.getItem(MIGRATED_KEY); } catch (e) {}
+            if (!done) {
+                db = db || readJson('verif_proto_db_v4') || readJson('verif_proto_db_v3');
+                bk = bk || readJson('verif_proto_books_v3') || readJson('verif_proto_books_v2');
+                db = db && db.length ? db : clone(DEFAULT_ERROR_DATABASE);
+                bk = bk && bk.length ? bk : clone(DEFAULT_TEXTBOOKS);
+                db.forEach(r => { if (r && typeof r.source === 'string') r.source = r.source.replace('Gemini (Gemini 2.5 Flash, веб-чат', 'Gemini (Auto режимі, веб-чат').replace(/^ChatGPT \(веб-чат,/, 'ChatGPT (тегін деңгей, веб-чат,'); });
+                const txt = new Set(db.map(r => String(r.text).trim())), ids = new Set(db.map(r => r.id)); let n = maxNum(db);
+                DEFAULT_ERROR_DATABASE.forEach(d => { if (txt.has(String(d.text).trim())) return; const r = clone(d); if (ids.has(r.id)) r.id = 'ERR-' + String(++n).padStart(3, '0'); ids.add(r.id); db.push(r); });
+                const cit = new Set(bk.map(b => String(b.citation).trim())), bids = new Set(bk.map(b => b.id)); let m = maxNum(bk);
+                DEFAULT_TEXTBOOKS.forEach(d => { if (cit.has(String(d.citation).trim())) return; const b = clone(d); if (bids.has(b.id)) b.id = 'BK-' + String(++m).padStart(2, '0'); bids.add(b.id); bk.push(b); });
+                dbRecords = db; textbooks = bk;
+                saveDb(); saveBooks();
+                try { localStorage.setItem(MIGRATED_KEY, '1'); } catch (e) {}
+            } else {
+                dbRecords = db && db.length ? db : clone(DEFAULT_ERROR_DATABASE);
+                textbooks = bk && bk.length ? bk : clone(DEFAULT_TEXTBOOKS);
             }
-
-            try {
-                const rawBooks = localStorage.getItem(BOOKS_STORAGE_KEY);
-                if (rawBooks) {
-                    const parsedBooks = JSON.parse(rawBooks);
-                    textbooks = Array.isArray(parsedBooks) && parsedBooks.length > 0 ? parsedBooks : clone(DEFAULT_TEXTBOOKS);
-                } else {
-                    textbooks = clone(DEFAULT_TEXTBOOKS);
-                    localStorage.setItem(BOOKS_STORAGE_KEY, JSON.stringify(textbooks));
-                }
-            } catch (e) {
-                textbooks = clone(DEFAULT_TEXTBOOKS);
-            }
-
-            mergeNewDefaults();
-            mergeGeminiDefaults();
-            fixGeminiSourceLabel();
-            fixChatGptSourceLabel();
-            fixReviewerLabels();
+        }
+        function loadState() { migrateState(); }
+        function getReviewer() { try { return localStorage.getItem(REVIEWER_KEY) || DEFAULT_REVIEWER; } catch (e) { return DEFAULT_REVIEWER; } }
+        function applyReviewer(name) {
+            name = String(name || getReviewer()).trim() || DEFAULT_REVIEWER;
+            try { localStorage.setItem(REVIEWER_KEY, name); } catch (e) {}
+            const p = name.split(/\s+/).filter(Boolean), ini = ((p[0] || '')[0] || '') + ((p[1] || '')[0] || '');
+            const a = document.querySelector('.avatar-mini'); if (a) { a.textContent = ini.toUpperCase(); a.title = 'Тексерген адам: ' + name; }
+            const r = document.getElementById('regReviewer'); if (r && document.activeElement !== r) r.value = name;
         }
 
         /* One-time merge: adds the ChatGPT records (and their source catalog entries)
            to a browser that already has an older saved state. Records are matched by
            text, so nothing is duplicated and nothing the user added is overwritten. */
-        function mergeNewDefaults() {
-            const FLAG = 'verif_proto_merge_chatgpt_v1';
-            try {
-                if (localStorage.getItem(FLAG)) return;
-
-                const usedIds = new Set(dbRecords.map(r => r.id));
-                const haveText = new Set(dbRecords.map(r => String(r.text).trim()));
-                let nextNum = Math.max(0, ...dbRecords.map(r => parseInt(String(r.id).replace(/\D/g, ''), 10) || 0)) + 1;
-                DEFAULT_ERROR_DATABASE.forEach(r => {
-                    if (!/chatgpt/i.test(r.source) || haveText.has(String(r.text).trim())) return;
-                    const rec = clone(r);
-                    if (usedIds.has(rec.id)) { rec.id = `ERR-${String(nextNum++).padStart(3, '0')}`; }
-                    usedIds.add(rec.id);
-                    dbRecords.push(rec);
-                });
-
-                const usedBk = new Set(textbooks.map(b => b.id));
-                const haveCit = new Set(textbooks.map(b => String(b.citation).trim()));
-                let nextBk = Math.max(0, ...textbooks.map(b => parseInt(String(b.id).replace(/\D/g, ''), 10) || 0)) + 1;
-                DEFAULT_TEXTBOOKS.forEach(b => {
-                    if (haveCit.has(String(b.citation).trim())) return;
-                    const bk = clone(b);
-                    if (usedBk.has(bk.id)) { bk.id = `BK-${String(nextBk++).padStart(2, '0')}`; }
-                    usedBk.add(bk.id);
-                    textbooks.push(bk);
-                });
-
-                saveDb();
-                saveBooks();
-                localStorage.setItem(FLAG, '1');
-            } catch (e) { /* storage unavailable: defaults are already in memory */ }
-        }
+        
 
 
         /* One-time merge of the Gemini records (and their catalog entries) into a browser
            that already has an older saved state; matched by text, nothing is overwritten. */
-        function mergeGeminiDefaults() {
-            const FLAG = 'verif_proto_merge_gemini_v1';
-            try {
-                if (localStorage.getItem(FLAG)) return;
-                const usedIds = new Set(dbRecords.map(r => r.id));
-                const haveText = new Set(dbRecords.map(r => String(r.text).trim()));
-                let nextNum = Math.max(0, ...dbRecords.map(r => parseInt(String(r.id).replace(/\D/g, ''), 10) || 0)) + 1;
-                DEFAULT_ERROR_DATABASE.forEach(r => {
-                    if (!/gemini/i.test(r.source) || haveText.has(String(r.text).trim())) return;
-                    const rec = clone(r);
-                    if (usedIds.has(rec.id)) { rec.id = `ERR-${String(nextNum++).padStart(3, '0')}`; }
-                    usedIds.add(rec.id);
-                    dbRecords.push(rec);
-                });
-                const usedBk = new Set(textbooks.map(b => b.id));
-                const haveCit = new Set(textbooks.map(b => String(b.citation).trim()));
-                let nextBk = Math.max(0, ...textbooks.map(b => parseInt(String(b.id).replace(/\D/g, ''), 10) || 0)) + 1;
-                DEFAULT_TEXTBOOKS.forEach(b => {
-                    if (haveCit.has(String(b.citation).trim())) return;
-                    const bk = clone(b);
-                    if (usedBk.has(bk.id)) { bk.id = `BK-${String(nextBk++).padStart(2, '0')}`; }
-                    usedBk.add(bk.id);
-                    textbooks.push(bk);
-                });
-                saveDb();
-                saveBooks();
-                localStorage.setItem(FLAG, '1');
-            } catch (e) { /* storage unavailable: defaults are already in memory */ }
-        }
+        
 
 
-        function fixGeminiSourceLabel() {
-            const FLAG = 'verif_proto_gemini_label_v1';
-            try {
-                if (localStorage.getItem(FLAG)) return;
-                dbRecords.forEach(r => {
-                    if (r.source === 'Gemini (Gemini 2.5 Flash, веб-чат, 2026-12-19)') r.source = 'Gemini (Auto режимі, веб-чат, 2026-12-19)';
-                });
-                saveDb();
-                localStorage.setItem(FLAG, '1');
-            } catch (e) {}
-        }
+        
 
 
-        function fixChatGptSourceLabel() {
-            const FLAG = 'verif_proto_chatgpt_label_v1';
-            try {
-                if (localStorage.getItem(FLAG)) return;
-                dbRecords.forEach(r => {
-                    if (r.source === 'ChatGPT (веб-чат, 2026-12-19)') r.source = 'ChatGPT (тегін деңгей, веб-чат, 2026-12-19)';
-                });
-                saveDb();
-                localStorage.setItem(FLAG, '1');
-            } catch (e) {}
-        }
+        
 
-        /* One-time migration: aligns reviewer names of the default ChatGPT and Gemini
-           records with Table V.2 (does not touch custom records added by the user). */
-        function fixReviewerLabels() {
-            const FLAG = 'verif_proto_reviewer_labels_v1';
-            try {
-                if (localStorage.getItem(FLAG)) return;
-                const defaultByText = new Map(
-                    DEFAULT_ERROR_DATABASE.map(d => [String(d.text).trim(), d.reviewer])
-                );
-                let changed = false;
-                dbRecords.forEach(r => {
-                    const key = String(r.text).trim();
-                    if (defaultByText.has(key) && r.reviewer === 'Советдин Темірлан') {
-                        const target = defaultByText.get(key);
-                        if (r.reviewer !== target) {
-                            r.reviewer = target;
-                            changed = true;
-                        }
-                    }
-                });
-                if (changed) saveDb();
-                localStorage.setItem(FLAG, '1');
-            } catch (e) {}
-        }
+        function saveDb() { try { localStorage.setItem(DB_STORAGE_KEY, JSON.stringify(dbRecords)); return true; } catch (e) { showToast('Деректерді браузер жадына сақтау мүмкін болмады (жад толы немесе жеке режим).', 'error'); return false; } }
 
-        function saveDb() {
-            try { localStorage.setItem(DB_STORAGE_KEY, JSON.stringify(dbRecords)); } catch (e) {}
-        }
-
-        function saveBooks() {
-            try { localStorage.setItem(BOOKS_STORAGE_KEY, JSON.stringify(textbooks)); } catch (e) {}
-        }
+        function saveBooks() { try { localStorage.setItem(BOOKS_STORAGE_KEY, JSON.stringify(textbooks)); return true; } catch (e) { showToast('Каталогты браузер жадына сақтау мүмкін болмады.', 'error'); return false; } }
 
         function clone(obj) {
             return JSON.parse(JSON.stringify(obj));
@@ -3050,7 +3029,8 @@ tbody tr { transition: background-color .25s ease; }
                 showToast('Алдымен тексерілетін мәтінді енгізіңіз.', 'warn');
                 return;
             }
-            const parts = (raw.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [raw]).map(s => s.trim()).filter(Boolean);
+            const prot = raw.replace(/(\d)\.(\d)/g, '$1\u0001$2').replace(/(?<![\p{L}\d])(et al|Vol|P|pp|Art|Fig|No|ed|т\.б|ж|бб|мыс)\./giu, m => m.replace(/\./g, '\u0001'));
+            const parts = (prot.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [prot]).map(x => x.replace(/\u0001/g, '.').trim()).filter(Boolean);
             if (parts.length <= 1) {
                 showToast('Мәтін бір ғана сөйлемнен тұрады.', 'info');
                 return;
@@ -3181,24 +3161,23 @@ tbody tr { transition: background-color .25s ease; }
         function registerErrorFromResult(e) {
             e.preventDefault();
             if (!currentEvaluation) return;
-            const newRec = {
-                id: generateNextId(),
-                text: currentEvaluation.claim,
-                source: document.getElementById('regSource').value.trim(),
-                field: document.getElementById('regField').value,
-                errorType: document.getElementById('regErrorType').value,
-                correctInfo: document.getElementById('regCorrect').value.trim(),
-                primarySource: document.getElementById('regPrimarySource').value.trim(),
-                date: document.getElementById('regDate').value,
-                score: currentEvaluation.score,
-                reviewer: document.getElementById('regReviewer').value.trim()
+            const cb = {}; (currentEvaluation.breakdown || []).forEach(b => { cb[b.id] = b.value; });
+            const rec = { id: generateNextId(), text: currentEvaluation.claim, source: document.getElementById('regSource').value.trim(), field: document.getElementById('regField').value, errorType: document.getElementById('regErrorType').value, correctInfo: document.getElementById('regCorrect').value.trim(), primarySource: document.getElementById('regPrimarySource').value.trim(), date: document.getElementById('regDate').value, score: currentEvaluation.score, reviewer: document.getElementById('regReviewer').value.trim() || getReviewer(), criteriaBreakdown: cb };
+            const save = () => {
+                dbRecords.unshift(rec);
+                if (!saveDb()) { dbRecords.shift(); return; }
+                applyReviewer(rec.reviewer); renderDatabase();
+                document.getElementById('registerErrorForm').reset();
+                document.getElementById('regDate').value = new Date().toISOString().split('T')[0];
+                applyReviewer(rec.reviewer);
+                currentEvaluation = null; resetVerifyForm();
+                document.getElementById('resultFilled').style.display = 'none'; document.getElementById('resultEmpty').style.display = '';
+                const nb = document.getElementById('nav-score-badge'); if (nb) { nb.style.display = 'none'; nb.textContent = ''; }
+                switchTab('database');
+                showToast(`Жазба (${rec.id}) қате ақпараттар базасына сақталды.`, 'success');
             };
-            dbRecords.unshift(newRec);
-            saveDb();
-            renderDatabase();
-            document.getElementById('registerErrorForm').reset();
-            switchTab('database');
-            showToast(`Жазба (${newRec.id}) қате ақпараттар базасына сақталды.`, 'success');
+            if (dbRecords.some(r => String(r.text).trim() === rec.text.trim())) csDialog('Қайталанатын жазба', 'Дәл осындай тұжырым базада бар. Бәрібір қосасыз ба?', [{ label: 'Қосу', cls: 'btn-primary', fn: save }, { label: 'Бас тарту', cls: 'btn-outline' }]);
+            else save();
         }
 
         /* =========================================================
@@ -3211,20 +3190,20 @@ tbody tr { transition: background-color .25s ease; }
             renderDatabase();
         }
 
+        function modelOf(src) {
+            const s = String(src || '').toLowerCase();
+            if (/chatgpt|gpt/.test(s)) return 'ChatGPT'; if (/gemini/.test(s)) return 'Gemini'; if (/deep\s?seek/.test(s)) return 'DeepSeek';
+            if (/claude/.test(s)) return 'Claude'; if (/copilot/.test(s)) return 'Copilot';
+            const m = String(src || '').trim().match(/^[^\s(,;]+/); return m && m[0] && m[0] !== 'Көрсетілмеген' ? m[0] : 'Басқа';
+        }
         function getFilteredRecords() {
             const q = document.getElementById('dbSearch').value.trim().toLowerCase();
-            const fField = document.getElementById('dbFilterField').value;
-            const fErr = document.getElementById('dbFilterError').value;
-            const fModel = document.getElementById('dbFilterModel').value.toLowerCase();
-
+            const fField = document.getElementById('dbFilterField').value, fErr = document.getElementById('dbFilterError').value, fModel = document.getElementById('dbFilterModel').value;
             return dbRecords.filter(r => {
                 if (fField && r.field !== fField) return false;
                 if (fErr && r.errorType !== fErr) return false;
-                if (fModel && !String(r.source).toLowerCase().includes(fModel)) return false;
-                if (q) {
-                    const hay = `${r.id} ${r.text} ${r.source} ${r.field} ${r.errorType} ${r.correctInfo} ${r.primarySource} ${r.reviewer}`.toLowerCase();
-                    if (!hay.includes(q)) return false;
-                }
+                if (fModel && modelOf(r.source) !== fModel) return false;
+                if (q && !`${r.id} ${r.text} ${r.source} ${r.field} ${r.errorType} ${r.correctInfo} ${r.primarySource} ${r.reviewer}`.toLowerCase().includes(q)) return false;
                 return true;
             });
         }
@@ -3347,10 +3326,9 @@ tbody tr { transition: background-color .25s ease; }
         }
 
         function restoreDefaultRecords() {
-            dbRecords = clone(DEFAULT_ERROR_DATABASE);
-            saveDb();
-            renderDatabase();
-            showToast(`Жобаның барлық ${DEFAULT_ERROR_DATABASE.length} тексерілген жазбасы қалпына келтірілді.`, 'success');
+            csDialog('Бастапқы жазбаларды қалпына келтіру', `Қазіргі база толық алмастырылып, жобаның ${DEFAULT_ERROR_DATABASE.length} бастапқы жазбасы қайтарылады. Өз жазбаларыңыз жойылады. Жалғастырасыз ба?`, [
+                { label: 'Қалпына келтіру', cls: 'btn-primary', fn: () => { dbRecords = clone(DEFAULT_ERROR_DATABASE); saveDb(); renderDatabase(); showToast(`${DEFAULT_ERROR_DATABASE.length} бастапқы жазба қалпына келтірілді.`, 'success'); } },
+                { label: 'Бас тарту', cls: 'btn-outline' }]);
         }
 
         /* =========================================================
@@ -3397,56 +3375,50 @@ tbody tr { transition: background-color .25s ease; }
             }
         }
 
+        function normRecord(r) {
+            if (!r || typeof r !== 'object') return { err: 'жазба объект емес' };
+            const text = String(r.text ?? '').trim(); if (!text) return { err: 'мәтін бос' };
+            const et = String(r.errorType ?? '').trim().toUpperCase(); if (!ERR_TYPES.includes(et)) return { err: `қате түрі «${r.errorType ?? ''}» E1–E7 емес` };
+            const sc = Number(r.score); if (r.score === '' || r.score == null || !Number.isFinite(sc) || sc < 0 || sc > 10) return { err: `балл «${r.score ?? ''}» 0–10 аралығында емес` };
+            const o = { id: String(r.id || '').trim(), text, source: String(r.source || '').trim() || 'Көрсетілмеген', field: String(r.field || '').trim() || 'Алгебра, анализ және ықтималдықтар теориясы', errorType: et, correctInfo: String(r.correctInfo || '').trim(), primarySource: String(r.primarySource || '').trim(), date: String(r.date || '').trim() || new Date().toISOString().split('T')[0], score: Math.round(sc), reviewer: String(r.reviewer || '').trim() || getReviewer() };
+            if (r.criteriaBreakdown && typeof r.criteriaBreakdown === 'object') o.criteriaBreakdown = r.criteriaBreakdown;
+            return { rec: o };
+        }
+        function stageImport(raws, label, books) {
+            const good = [], bad = [];
+            raws.forEach((r, i) => { const x = normRecord(r); if (x.err) bad.push(`№${i + 1}: ${x.err}`); else good.push(x.rec); });
+            if (!good.length) { showToast(`${label}: жарамды жазба табылмады. ${bad[0] || ''}`, 'error'); return false; }
+            const note = bad.length ? ` ${bad.length} жол қабылданбады (${bad.slice(0, 2).join('; ')}${bad.length > 2 ? '…' : ''}).` : '';
+            csDialog('Импорт режимін таңдаңыз', `${label}: ${good.length} жарамды жазба табылды.${note} Бар базаға біріктіру ме (дубликатсыз), әлде толық алмастыру ма?`, [
+                { label: 'Біріктіру (Merge)', cls: 'btn-primary', fn: () => applyImport(good, bad.length, 'merge', books) },
+                { label: 'Толық алмастыру (Replace)', cls: 'btn-danger-outline', fn: () => applyImport(good, bad.length, 'replace', books) },
+                { label: 'Бас тарту', cls: 'btn-outline' }]);
+            return true;
+        }
+        function applyImport(good, badN, mode, books) {
+            let added = 0, skipped = 0;
+            if (mode === 'replace') { let n = 0; dbRecords = good.map(r => ({ ...r, id: r.id || 'ERR-' + String(++n).padStart(3, '0') })); added = good.length; }
+            else {
+                const texts = new Set(dbRecords.map(r => String(r.text).trim())), ids = new Set(dbRecords.map(r => r.id)); let n = maxNum(dbRecords);
+                good.forEach(r => { if (texts.has(r.text)) { skipped++; return; } const c = { ...r }; if (!c.id || ids.has(c.id)) c.id = 'ERR-' + String(++n).padStart(3, '0'); ids.add(c.id); texts.add(c.text); dbRecords.push(c); added++; });
+            }
+            if (books && books.length) {
+                if (mode === 'replace') textbooks = books; else { const cit = new Set(textbooks.map(b => String(b.citation).trim())); let m = maxNum(textbooks); books.forEach(b => { if (cit.has(b.citation)) return; textbooks.push({ ...b, id: 'BK-' + String(++m).padStart(2, '0') }); }); }
+                saveBooks(); renderCatalog(); populateCatalogDropdown();
+            }
+            saveDb(); renderDatabase();
+            showToast(`Импорт: ${added} қосылды, ${skipped} қайталанғаны өткізілді, ${badN} қате жол қабылданбады.`, badN ? 'warn' : 'success');
+        }
         function parseAndImportCsvText(rawText) {
             try {
-                const cleanText = rawText.replace(/^\uFEFF/, '').trim();
-                if (!cleanText) throw new Error('Empty');
-
-                // Auto-detect delimiter (comma or semicolon) from first line
-                const firstLine = cleanText.split(/\r?\n/)[0] || '';
-                const delimiter = (firstLine.split(';').length > firstLine.split(',').length) ? ';' : ',';
-
-                const rows = parseCsvRows(cleanText, delimiter);
-                if (rows.length === 0) throw new Error('No rows');
-
-                // Skip header row if first cell looks like ID
-                let startIdx = 0;
-                if (rows[0][0] && rows[0][0].trim().toLowerCase() === 'id') {
-                    startIdx = 1;
-                }
-
-                const imported = [];
-                for (let i = startIdx; i < rows.length; i++) {
-                    const cols = rows[i];
-                    if (cols.length < 5 || !cols[1] || !cols[1].trim()) continue;
-                    imported.push({
-                        id: (cols[0] || '').trim() || `ERR-${String(imported.length + 1).padStart(3, '0')}`,
-                        text: (cols[1] || '').trim(),
-                        source: (cols[2] || '').trim() || 'Көрсетілмеген',
-                        field: (cols[3] || '').trim() || 'Алгебра, анализ және ықтималдықтар теориясы',
-                        errorType: (cols[4] || 'E2').trim().toUpperCase(),
-                        correctInfo: (cols[5] || '').trim(),
-                        primarySource: (cols[6] || '').trim(),
-                        date: (cols[7] || '').trim() || new Date().toISOString().split('T')[0],
-                        score: Math.max(0, Math.min(10, parseInt(cols[8], 10) || 0)),
-                        reviewer: (cols[9] || '').trim() || 'Советдин Темірлан'
-                    });
-                }
-
-                if (imported.length === 0) {
-                    showToast('CSV ішінен жарамды жазбалар табылмады.', 'error');
-                    return false;
-                }
-
-                dbRecords = imported;
-                saveDb();
-                renderDatabase();
-                showToast(`${imported.length} жазба CSV-ден сәтті импортталды.`, 'success');
-                return true;
-            } catch (err) {
-                showToast('CSV пішімін оқу мүмкін болмады. Бағандар санын тексеріңіз.', 'error');
-                return false;
-            }
+                const clean = rawText.replace(/^\uFEFF/, '').trim(); if (!clean) throw new Error('Empty');
+                const first = clean.split(/\r?\n/)[0] || '';
+                const rows = parseCsvRows(clean, first.split(';').length > first.split(',').length ? ';' : ',');
+                if (!rows.length) throw new Error('No rows');
+                const cell = v => String(v || '').trim().replace(/^'(?=[=+\-@\t\r])/, '');
+                const raws = rows.slice(rows[0][0] && rows[0][0].trim().toLowerCase() === 'id' ? 1 : 0).map(c => c.length < 5 ? {} : { id: cell(c[0]), text: cell(c[1]), source: cell(c[2]), field: cell(c[3]), errorType: cell(c[4]), correctInfo: cell(c[5]), primarySource: cell(c[6]), date: cell(c[7]), score: cell(c[8]), reviewer: cell(c[9]) });
+                return stageImport(raws, 'CSV', null);
+            } catch (err) { showToast('CSV пішімін оқу мүмкін болмады. Бағандар санын тексеріңіз.', 'error'); return false; }
         }
 
         function parseCsvRows(text, delimiter) {
@@ -3507,7 +3479,7 @@ tbody tr { transition: background-color .25s ease; }
                 'Дұрыс ақпарат', 'Бастапқы дереккөз', 'Тексеру күні',
                 'Сенімділік балы', 'Тексерген адам'
             ];
-            const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+            const esc = v => { let t = String(v ?? ''); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
             const lines = [
                 headers.map(esc).join(','),
                 ...dbRecords.map(r => [
@@ -3520,37 +3492,22 @@ tbody tr { transition: background-color .25s ease; }
         }
 
         function exportJSON() {
-            const payload = { version: 2, records: dbRecords, textbooks: textbooks };
+            const payload = { version: 6, records: dbRecords, textbooks: textbooks };
             downloadFile(JSON.stringify(payload, null, 2), 'verif_proto_backup.json', 'application/json;charset=utf-8;');
             showToast('JSON сақтық көшірмесі сақталды.', 'success');
         }
 
         function handleJsonFileUpload(event) {
-            const file = event.target.files && event.target.files[0];
-            if (!file) return;
+            const file = event.target.files && event.target.files[0]; if (!file) return;
             const reader = new FileReader();
             reader.onload = e => {
                 try {
-                    const parsed = JSON.parse(e.target.result);
-                    if (Array.isArray(parsed)) {
-                        dbRecords = parsed;
-                    } else if (parsed && Array.isArray(parsed.records)) {
-                        dbRecords = parsed.records;
-                        if (Array.isArray(parsed.textbooks)) {
-                            textbooks = parsed.textbooks;
-                            saveBooks();
-                            renderCatalog();
-                            populateCatalogDropdown();
-                        }
-                    } else {
-                        throw new Error('Invalid JSON');
-                    }
-                    saveDb();
-                    renderDatabase();
-                    showToast(`JSON-нан ${dbRecords.length} жазба сәтті жүктелді.`, 'success');
-                } catch (err) {
-                    showToast('JSON файлының пішімі дұрыс емес.', 'error');
-                }
+                    const p = JSON.parse(e.target.result);
+                    const recs = Array.isArray(p) ? p : (p && Array.isArray(p.records) ? p.records : null);
+                    if (!recs) throw new Error('Invalid JSON');
+                    const books = p && Array.isArray(p.textbooks) ? p.textbooks.filter(b => b && String(b.citation || '').trim()).map(b => ({ id: String(b.id || ''), citation: String(b.citation).trim(), field: String(b.field || 'Алгебра, анализ және ықтималдықтар теориясы'), type: String(b.type || 'Бастапқы дереккөз (Оқулық)') })) : null;
+                    stageImport(recs, 'JSON', books);
+                } catch (err) { showToast('JSON файлының пішімі дұрыс емес.', 'error'); }
                 event.target.value = '';
             };
             reader.readAsText(file, 'UTF-8');
@@ -3609,7 +3566,7 @@ tbody tr { transition: background-color .25s ease; }
         function populateCatalogDropdown() {
             const sel = document.getElementById('catalogQuickSelect');
             sel.innerHTML = '<option value="">+ Каталогтан таңдау...</option>' +
-                textbooks.map(b => `<option value="${escapeHtml(b.citation)}">${escapeHtml(b.citation.slice(0, 58))}...</option>`).join('');
+                textbooks.map(b => `<option value="${escapeHtml(b.citation)}">${escapeHtml(b.citation.length > 58 ? b.citation.slice(0, 58) + '...' : b.citation)}</option>`).join('');
         }
 
         function applyCatalogToResult(val) {
@@ -3621,8 +3578,9 @@ tbody tr { transition: background-color .25s ease; }
 
         function sendBookToResult(citation) {
             document.getElementById('regPrimarySource').value = citation;
-            showToast('Дереккөз 2-қойындыдағы «Бастапқы дереккөз» өрісіне қойылды.', 'success');
-            if (currentEvaluation) switchTab('result');
+            const h = document.getElementById('preSourceHint'); if (h) h.hidden = false;
+            if (currentEvaluation) { showToast('Дереккөз 2-қойындыдағы «Бастапқы дереккөз» өрісіне қойылды.', 'success'); switchTab('result'); }
+            else showToast('Дереккөз алдын ала сақталды: 1-қойындыда тұжырымды тексергеннен кейін ол 2-қойындыдағы «Бастапқы дереккөз» өрісінде көрінеді.', 'info');
         }
 
         function openAddBookModal() {
@@ -3637,20 +3595,9 @@ tbody tr { transition: background-color .25s ease; }
         function saveNewBook(e) {
             e.preventDefault();
             const citation = document.getElementById('newBookTitle').value.trim();
-            const field = document.getElementById('newBookField').value;
-            const type = document.getElementById('newBookType').value;
             if (!citation) return;
-
-            textbooks.unshift({
-                id: `BK-${String(textbooks.length + 1).padStart(2, '0')}`,
-                citation,
-                field,
-                type
-            });
-            saveBooks();
-            renderCatalog();
-            populateCatalogDropdown();
-            closeAddBookModal();
+            textbooks.unshift({ id: 'BK-' + String(maxNum(textbooks) + 1).padStart(2, '0'), citation, field: document.getElementById('newBookField').value, type: document.getElementById('newBookType').value });
+            saveBooks(); renderCatalog(); populateCatalogDropdown(); closeAddBookModal();
             showToast('Жаңа оқулық каталогқа қосылды.', 'success');
         }
 
@@ -3658,19 +3605,9 @@ tbody tr { transition: background-color .25s ease; }
            10. UTILITIES (COPY, ESCAPE, TOAST)
            ========================================================= */
         function copyText(text) {
-            try {
-                const ta = document.createElement('textarea');
-                ta.value = text;
-                ta.style.position = 'fixed';
-                ta.style.opacity = '0';
-                document.body.appendChild(ta);
-                ta.select();
-                document.execCommand('copy');
-                document.body.removeChild(ta);
-                showToast('Сілтеме алмасу буферіне көшірілді.', 'success');
-            } catch (e) {
-                showToast('Көшіру мүмкін болмады.', 'error');
-            }
+            const ok = () => showToast('Сілтеме алмасу буферіне көшірілді.', 'success'), fail = () => showToast('Көшіру мүмкін болмады.', 'error');
+            const fb = () => { try { const ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); const r = document.execCommand('copy'); document.body.removeChild(ta); r ? ok() : fail(); } catch (e) { fail(); } };
+            if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(ok, fb); else fb();
         }
 
         function escapeHtml(str) {
@@ -3870,7 +3807,7 @@ tbody tr { transition: background-color .25s ease; }
         })(t0);
     }
     function setupCounters() {
-        var els = document.querySelectorAll('#kpiTotal, #dsTotal, #resultScoreNum, .kpi-val, .tab-count');
+        var els = document.querySelectorAll('#kpiTotal, #dsTotal, #resultScoreNum, .kpi-val:not(#kpiTopErr):not(#kpiModels), .tab-count');
         if (!window.MutationObserver) return;
         obs = new MutationObserver(function (muts) {
             var seen = [];
@@ -3942,6 +3879,298 @@ tbody tr { transition: background-color .25s ease; }
         window.addEventListener('load', function () { placeIndicator(null, true); });
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+
+
+<script id="fps-meter-js">
+/* FPS meter: long-press the avatar (0.7 s) or press Alt+F to toggle.
+   Shows the real frame rate the browser gives this page and the display refresh it detected. */
+(function () {
+    'use strict';
+    var box = null, raf = 0, last = 0, frames = 0, acc = 0, deltas = [];
+    function loop(now) {
+        if (last) {
+            var d = now - last;
+            frames++; acc += d;
+            deltas.push(d); if (deltas.length > 90) deltas.shift();
+            if (acc >= 500) {
+                var fps = Math.round(frames * 1000 / acc);
+                var sorted = deltas.slice().sort(function (a, b) { return a - b; });
+                var med = sorted[Math.floor(sorted.length / 2)] || 16.7;
+                var hz = Math.round(1000 / med);
+                var worst = Math.round(sorted[sorted.length - 1]);
+                box.textContent = fps + ' FPS · дисплей ~' + hz + ' Гц · ең ұзақ кадр ' + worst + ' мс';
+                box.className = 'cs-fps' + (fps >= 100 ? '' : fps >= 55 ? ' low' : ' bad');
+                frames = 0; acc = 0;
+            }
+        }
+        last = now;
+        raf = requestAnimationFrame(loop);
+    }
+    function toggle() {
+        if (box) { cancelAnimationFrame(raf); box.remove(); box = null; last = 0; frames = 0; acc = 0; deltas = []; return; }
+        box = document.createElement('div');
+        box.className = 'cs-fps';
+        box.textContent = 'FPS өлшенуде…';
+        document.body.appendChild(box);
+        raf = requestAnimationFrame(loop);
+    }
+    var timer = null;
+    function arm(e) {
+        if (!e.target.closest || !e.target.closest('.avatar-ring, .avatar-mini, .brand-title')) return;
+        clearTimeout(timer);
+        timer = setTimeout(toggle, 700);
+    }
+    function disarm() { clearTimeout(timer); }
+    document.addEventListener('pointerdown', arm);
+    document.addEventListener('pointerup', disarm);
+    document.addEventListener('pointercancel', disarm);
+    document.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') disarm(); });
+    document.addEventListener('keydown', function (e) { if (e.altKey && (e.key === 'f' || e.key === 'F')) toggle(); });
+})();
+</script>
+
+
+<script id="v6-ui">
+/* v6: dialogs, edit/delete, verified journal, dynamic models, a11y. Event delegation via data-action. */
+(function () {
+    'use strict';
+    var $ = function (id) { return document.getElementById(id); };
+    var FOCUSABLE = 'button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[href],[tabindex]:not([tabindex="-1"])';
+    var editingId = null, editingBook = null;
+
+    function closeModal(m) {
+        if (!m) return;
+        var map = { deleteModal: 'closeDeleteModal', csvPasteModal: 'closeCsvPasteModal', addBookModal: 'closeAddBookModal' };
+        if (map[m.id] && typeof window[map[m.id]] === 'function') window[map[m.id]](); else m.classList.remove('open');
+    }
+    function enhanceModal(m) {
+        if (m.__enh) return; m.__enh = true;
+        var h = m.querySelector('.modal-head h3, .modal-head h4');
+        if (h && !h.id) h.id = m.id + 'Title';
+        m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); if (h) m.setAttribute('aria-labelledby', h.id);
+        new MutationObserver(function () {
+            if (m.classList.contains('open')) {
+                m.__prev = document.activeElement;
+                setTimeout(function () { var f = m.querySelector('input:not([type=hidden]),select,textarea,.modal-foot .btn,button'); if (f) f.focus(); }, 60);
+            } else if (m.__prev && m.__prev.focus) { try { m.__prev.focus(); } catch (e) {} m.__prev = null; }
+        }).observe(m, { attributes: true, attributeFilter: ['class'] });
+    }
+    function mk(id, html) {
+        var m = $(id); if (m) return m;
+        m = document.createElement('div'); m.id = id; m.className = 'modal-backdrop'; m.innerHTML = html; document.body.appendChild(m); enhanceModal(m); return m;
+    }
+    window.csDialog = function (title, text, btns) {
+        var m = mk('csDialog', '<div class="modal-box"><div class="modal-head"><h3 class="card-title" id="csDialogT"></h3></div><div class="modal-body"><p class="card-sub" id="csDialogP"></p></div><div class="modal-foot" id="csDialogB" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;"></div></div>');
+        $('csDialogT').textContent = title; $('csDialogP').textContent = text;
+        var box = $('csDialogB'); box.innerHTML = '';
+        (btns || []).forEach(function (b) {
+            var el = document.createElement('button'); el.type = 'button'; el.className = 'btn ' + (b.cls || 'btn-outline'); el.textContent = b.label;
+            el.addEventListener('click', function () { m.classList.remove('open'); if (b.fn) b.fn(); }); box.appendChild(el);
+        });
+        m.classList.add('open');
+    };
+    function opts(id) { return $(id).innerHTML; }
+    function fld(label, inner) { return '<div><label class="form-label">' + label + '</label>' + inner + '</div>'; }
+
+    /* ---- record editor ---- */
+    function recModal() {
+        var k = CRITERIA_CONFIG.map(function (c) { return '<div><label class="form-label">' + c.id + ' (0–' + c.max + ')</label><input type="number" class="input" id="erK-' + c.id + '" min="0" max="' + c.max + '" step="1"></div>'; }).join('');
+        var m = mk('editRecordModal', '<div class="modal-box"><div class="modal-head"><h3 class="card-title">Жазбаны өңдеу</h3><button type="button" class="btn btn-outline btn-sm" data-action="close-modal">Жабу</button></div><form id="erForm"><div class="modal-body">' +
+            fld('Тұжырым мәтіні', '<textarea id="erText" class="textarea" rows="3" required></textarea>') + fld('Қайнар көз', '<input id="erSource" class="input" required>') +
+            '<div class="grid-2">' + fld('Сала', '<select id="erField" class="select">' + opts('regField') + '</select>') + fld('Қате түрі', '<select id="erType" class="select">' + opts('regErrorType') + '</select>') + '</div>' +
+            fld('Дұрыс ақпарат', '<textarea id="erCorrect" class="textarea" rows="3"></textarea>') + fld('Бастапқы дереккөз', '<textarea id="erPrimary" class="textarea" rows="2"></textarea>') +
+            '<div class="grid-3">' + fld('Күні', '<input type="date" id="erDate" class="input">') + fld('Балл (0–10)', '<input type="number" id="erScore" class="input" min="0" max="10" step="1" required>') + fld('Тексерген адам', '<input id="erReviewer" class="input">') + '</div>' +
+            '<div id="erK" style="margin-top:12px;"><p class="card-sub" style="margin-bottom:6px;">К1–К6 бөлінісі (балл осыдан есептеледі)</p><div class="grid-3">' + k + '</div></div></div><div class="modal-foot"><button type="submit" class="btn btn-primary">Сақтау</button></div></form></div>');
+        if (!m.__bound) { m.__bound = true; $('erForm').addEventListener('submit', saveRecordEdit); }
+        return m;
+    }
+    function openEditRecord(id) {
+        var r = dbRecords.find(function (x) { return x.id === id; }); if (!r) return;
+        editingId = id; var m = recModal();
+        $('erText').value = r.text; $('erSource').value = r.source; $('erField').value = r.field; $('erType').value = r.errorType;
+        $('erCorrect').value = r.correctInfo || ''; $('erPrimary').value = r.primarySource || ''; $('erDate').value = r.date || ''; $('erScore').value = r.score; $('erReviewer').value = r.reviewer || '';
+        var has = !!r.criteriaBreakdown; $('erK').style.display = has ? '' : 'none'; $('erScore').readOnly = has;
+        CRITERIA_CONFIG.forEach(function (c) { $('erK-' + c.id).value = has ? (r.criteriaBreakdown[c.id] || 0) : 0; });
+        m.classList.add('open');
+    }
+    function saveRecordEdit(e) {
+        e.preventDefault();
+        var r = dbRecords.find(function (x) { return x.id === editingId; }); if (!r) return;
+        var cb = null, score = Number($('erScore').value);
+        if (r.criteriaBreakdown) { cb = {}; score = 0; CRITERIA_CONFIG.forEach(function (c) { var v = Math.max(0, Math.min(c.max, parseInt($('erK-' + c.id).value, 10) || 0)); cb[c.id] = v; score += v; }); }
+        var x = normRecord({ id: r.id, text: $('erText').value, source: $('erSource').value, field: $('erField').value, errorType: $('erType').value, correctInfo: $('erCorrect').value, primarySource: $('erPrimary').value, date: $('erDate').value, score: score, reviewer: $('erReviewer').value });
+        if (x.err) { showToast('Сақтау мүмкін емес: ' + x.err, 'error'); return; }
+        var old = JSON.stringify(r); Object.assign(r, x.rec); if (cb) r.criteriaBreakdown = cb;
+        if (!saveDb()) { Object.assign(r, JSON.parse(old)); return; }
+        $('editRecordModal').classList.remove('open'); renderDatabase(); showToast('Жазба (' + r.id + ') жаңартылды.', 'success');
+    }
+
+    /* ---- book editor / delete ---- */
+    function bookModal() {
+        var m = mk('editBookModal', '<div class="modal-box"><div class="modal-head"><h3 class="card-title">Дереккөзді өңдеу</h3><button type="button" class="btn btn-outline btn-sm" data-action="close-modal">Жабу</button></div><form id="ebForm"><div class="modal-body">' +
+            fld('Дереккөз сілтемесі', '<textarea id="ebCit" class="textarea" rows="3" required></textarea>') + '<div class="grid-2">' + fld('Сала', '<select id="ebField" class="select">' + opts('newBookField') + '</select>') + fld('Түрі', '<select id="ebType" class="select">' + opts('newBookType') + '</select>') + '</div></div><div class="modal-foot"><button type="submit" class="btn btn-primary">Сақтау</button></div></form></div>');
+        if (!m.__bound) { m.__bound = true; $('ebForm').addEventListener('submit', function (e) {
+            e.preventDefault(); var b = textbooks.find(function (x) { return x.id === editingBook; }); var c = $('ebCit').value.trim(); if (!b || !c) return;
+            var old = JSON.stringify(b); b.citation = c; b.field = $('ebField').value; b.type = $('ebType').value;
+            if (!saveBooks()) { Object.assign(b, JSON.parse(old)); return; }
+            m.classList.remove('open'); renderCatalog(); populateCatalogDropdown(); showToast('Дереккөз жаңартылды.', 'success'); }); }
+        return m;
+    }
+    function openEditBook(id) {
+        var b = textbooks.find(function (x) { return x.id === id; }); if (!b) return; editingBook = id; var m = bookModal();
+        $('ebCit').value = b.citation; $('ebField').value = b.field; $('ebType').value = b.type; m.classList.add('open');
+    }
+    function deleteBook(id) {
+        csDialog('Дереккөзді өшіру', 'Бұл дереккөз каталогтан өшіріледі. Жалғастырасыз ба?', [
+            { label: 'Өшіру', cls: 'btn-danger-outline', fn: function () { textbooks = textbooks.filter(function (x) { return x.id !== id; }); saveBooks(); renderCatalog(); populateCatalogDropdown(); showToast('Дереккөз өшірілді.', 'info'); } },
+            { label: 'Бас тарту', cls: 'btn-outline' }]);
+    }
+
+    /* ---- verified-claims journal (score >= 8) ---- */
+    function journal() { try { return JSON.parse(localStorage.getItem(VERIFIED_KEY)) || []; } catch (e) { return []; } }
+    function verifiedBox() {
+        var hero = $('resultHero'); if (!hero) return null;
+        var b = $('verifiedBox'); if (b) return b;
+        b = document.createElement('div'); b.id = 'verifiedBox'; b.className = 'cs-note cs-ok'; b.hidden = true; hero.insertAdjacentElement('afterend', b); return b;
+    }
+    function refreshVerified() {
+        var b = verifiedBox(); if (!b) return;
+        var ok = currentEvaluation && currentEvaluation.score >= 8; b.hidden = !ok; if (!ok) return;
+        b.innerHTML = 'Тұжырым расталған (8–10 балл): ол қате емес, сондықтан қате базасына қосу міндетті емес. Журналда ' + journal().length + ' жазба бар. ' +
+            '<button type="button" class="btn btn-primary btn-sm" data-action="save-verified">Расталған тұжырымдар журналына сақтау</button><button type="button" class="btn btn-outline btn-sm" data-action="export-verified">Журналды жүктеу</button>';
+    }
+    function saveVerified() {
+        if (!currentEvaluation) return; var j = journal();
+        j.unshift({ id: 'OK-' + String(j.length + 1).padStart(3, '0'), claim: currentEvaluation.claim, source: currentEvaluation.source, field: currentEvaluation.field, score: currentEvaluation.score, date: new Date().toISOString().split('T')[0], reviewer: getReviewer() });
+        try { localStorage.setItem(VERIFIED_KEY, JSON.stringify(j)); showToast('Тұжырым расталғандар журналына сақталды.', 'success'); refreshVerified(); } catch (e) { showToast('Журналды сақтау мүмкін болмады.', 'error'); }
+    }
+
+    /* ---- logic hint on criteria ---- */
+    function critWarn() {
+        var g = $('criteriaGrid'); if (!g) return; var w = $('critWarn');
+        if (!w) { w = document.createElement('div'); w.id = 'critWarn'; w.className = 'cs-note'; w.setAttribute('role', 'status'); g.insertAdjacentElement('afterend', w); }
+        var v = {}; getSelectedCriteria().breakdown.forEach(function (b) { v[b.id] = b.value; });
+        var bad = v.K1 === 0 && ((v.K2 || 0) > 0 || (v.K3 || 0) > 0);
+        w.hidden = !bad; w.textContent = bad ? 'Ескерту: К1 = 0 (дереккөз жоқ), бірақ К2 немесе К3 бағаланған. Дереккөзсіз растау мен дәйексөз балы қисынды емес, таңдауды тексеріңіз.' : '';
+    }
+
+    /* ---- after-render decorations ---- */
+    function decorateDb() {
+        document.querySelectorAll('[onclick^="requestDelete("]').forEach(function (b) {
+            if (b.previousElementSibling && b.previousElementSibling.dataset && b.previousElementSibling.dataset.action === 'edit-record') return;
+            var id = (b.getAttribute('onclick').match(/'([^']+)'/) || [])[1]; if (!id) return;
+            var e = document.createElement('button'); e.type = 'button'; e.className = 'btn btn-outline btn-sm'; e.textContent = 'Өңдеу'; e.dataset.action = 'edit-record'; e.dataset.id = id.replace(/&amp;/g, '&'); b.parentNode.insertBefore(e, b);
+        });
+        var count = {}; dbRecords.forEach(function (r) { var k = modelOf(r.source); count[k] = (count[k] || 0) + 1; });
+        var names = Object.keys(count).sort(function (a, b) { return count[b] - count[a]; });
+        var km = $('kpiModels'); if (km) km.textContent = names.map(function (n) { return n + ' ' + count[n]; }).join(' · ');
+        var sel = $('dbFilterModel'); if (sel) { var cur = sel.value, first = sel.options[0] ? sel.options[0].outerHTML : '<option value="">Барлық модельдер</option>';
+            var html = first + names.map(function (n) { return '<option value="' + n + '">' + n + '</option>'; }).join('');
+            if (sel.innerHTML !== html) { sel.innerHTML = html; sel.value = names.indexOf(cur) >= 0 ? cur : ''; } }
+        var a = $('refDbCount'), b2 = $('refBkCount'); if (a) a.textContent = dbRecords.length; if (b2) b2.textContent = textbooks.length;
+    }
+    function decorateCatalog() {
+        document.querySelectorAll('#catalogGrid > .db-card').forEach(function (c) {
+            if (c.querySelector('.cs-card-actions')) return;
+            var m = c.textContent.match(/BK-\d+/); if (!m) return;
+            var d = document.createElement('div'); d.className = 'cs-card-actions';
+            d.innerHTML = '<button type="button" class="btn btn-outline btn-sm" data-action="edit-book" data-id="' + m[0] + '">Өңдеу</button><button type="button" class="btn btn-danger-outline btn-sm" data-action="delete-book" data-id="' + m[0] + '">Өшіру</button>';
+            c.appendChild(d);
+        });
+    }
+
+    function init() {
+        document.querySelectorAll('.modal-backdrop').forEach(enhanceModal);
+        var rd = renderDatabase; renderDatabase = function () { var r = rd.apply(this, arguments); decorateDb(); return r; };
+        var rc = renderCatalog; renderCatalog = function () { var r = rc.apply(this, arguments); decorateCatalog(); return r; };
+        var ul = updateLiveScore; updateLiveScore = function () { var r = ul.apply(this, arguments); critWarn(); return r; };
+        var rr = renderResultTab; renderResultTab = function () { var r = rr.apply(this, arguments); refreshVerified(); return r; };
+        var st = window.switchTab; window.switchTab = function (id) { var r = st.apply(this, arguments); tabsA11y(id); return r; };
+        var rs = resetVerifyForm; resetVerifyForm = function () { var r = rs.apply(this, arguments); var h = $('preSourceHint'); if (h) h.hidden = true; return r; };
+
+        /* reviewer + avatar */
+        applyReviewer(getReviewer());
+        var rv = $('regReviewer'); if (rv) rv.addEventListener('change', function () { applyReviewer(rv.value); });
+        var ps = $('regPrimarySource'); if (ps && !$('preSourceHint')) { var hint = document.createElement('p'); hint.id = 'preSourceHint'; hint.className = 'card-sub'; hint.hidden = true; hint.textContent = 'Дереккөз каталогтан алдын ала қойылды: қажет болса өзгертіңіз.'; ps.insertAdjacentElement('afterend', hint); }
+
+        /* search sync */
+        var gs = $('globalSearch'), ds = $('dbSearch');
+        if (gs && ds) {
+            gs.addEventListener('input', function () { ds.value = gs.value; renderDatabase(); });
+            ds.addEventListener('input', function () { gs.value = ds.value; });
+        }
+
+        /* a11y: tabs, toast */
+        var bar = document.querySelector('.tabs-bar'); if (bar) bar.setAttribute('role', 'tablist');
+        document.querySelectorAll('.tab-btn').forEach(function (b) { b.setAttribute('role', 'tab'); var p = $(b.id.replace('tab-btn-', 'tab-')); if (p) { b.setAttribute('aria-controls', p.id); p.setAttribute('role', 'tabpanel'); p.setAttribute('aria-labelledby', b.id); } });
+        var cur = document.querySelector('.tab-panel.active'); tabsA11y(cur ? cur.id.replace('tab-', '') : 'verify');
+        var t = $('toast'); if (t) { t.setAttribute('role', 'status'); t.setAttribute('aria-live', 'polite'); }
+
+        /* bottom-bar height drives the page padding */
+        var bb = $('verifyBottomBar'); if (bb && window.ResizeObserver) new ResizeObserver(function () { document.documentElement.style.setProperty('--bb-h', bb.offsetHeight + 'px'); }).observe(bb);
+
+        renderDatabase(); renderCatalog(); critWarn();
+    }
+    function tabsA11y(id) {
+        document.querySelectorAll('.tab-btn').forEach(function (b) { var on = b.id === 'tab-btn-' + id; b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; });
+    }
+
+    document.addEventListener('click', function (e) {
+        var m = e.target.classList && e.target.classList.contains('modal-backdrop') && e.target.classList.contains('open') ? e.target : null;
+        if (m) { closeModal(m); return; }
+        var b = e.target.closest && e.target.closest('[data-action]'); if (!b) return;
+        var a = b.dataset.action, id = b.dataset.id;
+        if (a === 'edit-record') openEditRecord(id); else if (a === 'edit-book') openEditBook(id); else if (a === 'delete-book') deleteBook(id);
+        else if (a === 'close-modal') closeModal(b.closest('.modal-backdrop'));
+        else if (a === 'save-verified') saveVerified();
+        else if (a === 'export-verified') downloadFile(JSON.stringify(journal(), null, 2), 'rastalgan_tujyrymdar.json', 'application/json;charset=utf-8;');
+    });
+    document.addEventListener('keydown', function (e) {
+        var open = document.querySelectorAll('.modal-backdrop.open'); if (!open.length) return;
+        var m = open[open.length - 1];
+        if (e.key === 'Escape') { e.preventDefault(); closeModal(m); return; }
+        if (e.key !== 'Tab') return;
+        var f = Array.prototype.filter.call(m.querySelectorAll(FOCUSABLE), function (x) { return x.offsetParent !== null; }); if (!f.length) return;
+        var first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && (document.activeElement === first || !m.contains(document.activeElement))) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && (document.activeElement === last || !m.contains(document.activeElement))) { e.preventDefault(); first.focus(); }
+    });
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+
+
+<script id="phone-tabs">
+(function () {
+    'use strict';
+    var labels = { verify: 'Тексеру', result: 'Нәтиже', database: 'База', catalog: 'Каталог', reference: 'Анықтама' };
+    var nav = document.createElement('nav'); nav.id = 'mobileTabs'; nav.className = 'mtabs'; nav.setAttribute('aria-label', 'Негізгі навигация');
+    var ind = document.createElement('span'); ind.className = 'mtab-ind'; nav.appendChild(ind);
+    Object.keys(labels).forEach(function (id) {
+        var src = document.getElementById('tab-btn-' + id); if (!src) return;
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'mtab'; b.dataset.tab = id;
+        var svg = src.querySelector('svg'); if (svg) b.appendChild(svg.cloneNode(true));
+        var t = document.createElement('span'); t.textContent = labels[id]; b.appendChild(t);
+        b.addEventListener('click', function () { window.switchTab(id); });
+        nav.appendChild(b);
+    });
+    document.body.appendChild(nav);
+    function sync(id) {
+        var cur = id || ((document.querySelector('.tab-panel.active') || {}).id || 'tab-verify').replace('tab-', '');
+        nav.querySelectorAll('.mtab').forEach(function (b) {
+            var on = b.dataset.tab === cur; b.classList.toggle('active', on);
+            if (on) { b.setAttribute('aria-current', 'page'); if (nav.offsetWidth) { ind.style.width = b.offsetWidth + 'px'; ind.style.transform = 'translate3d(' + b.offsetLeft + 'px,0,0)'; } } else b.removeAttribute('aria-current');
+        });
+    }
+    var st = window.switchTab; window.switchTab = function (id) { var r = st.apply(this, arguments); sync(id); return r; };
+    window.addEventListener('resize', function () { sync(); });
+    window.addEventListener('load', function () { sync(); });
+    if (window.ResizeObserver) new ResizeObserver(function () { sync(); }).observe(nav);
+    document.addEventListener('focusin', function (e) { if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) document.body.classList.add('mt-kb'); });
+    document.addEventListener('focusout', function () { document.body.classList.remove('mt-kb'); });
+    sync();
 })();
 </script>
 
