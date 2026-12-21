@@ -4174,5 +4174,75 @@ tbody tr { transition: background-color .25s ease; }
 })();
 </script>
 
+<script id="doi-check">
+(function(){
+'use strict';
+var CARD="<div class=\"card\" id=\"doiCard\">\n<div class=\"card-header\"><div><h2 class=\"card-title\">Сілтемені Crossref базасынан тексеру</h2>\n<p class=\"card-sub\">ЖИ берген сілтемені өрістерге жазыңыз. Интернет қажет. Тек сілтеме деректері салыстырылады, тұжырымның ақиқаттығы тексерілмейді.</p></div>\n<button type=\"button\" class=\"btn btn-soft btn-sm\" id=\"doiDemo\">Мысалды толтыру</button></div>\n<div class=\"grid-2\"><div><label class=\"form-label\" for=\"doi-doi\">DOI (бар болса)</label><input class=\"input\" id=\"doi-doi\"></div><div><label class=\"form-label\" for=\"doi-title\">Мақала атауы</label><input class=\"input\" id=\"doi-title\"></div><div><label class=\"form-label\" for=\"doi-authors\">Авторлар тегі (үтірмен; біріншісі ғана болса «et al.» қосыңыз)</label><input class=\"input\" id=\"doi-authors\"></div><div><label class=\"form-label\" for=\"doi-journal\">Журнал</label><input class=\"input\" id=\"doi-journal\"></div><div><label class=\"form-label\" for=\"doi-year\">Жыл</label><input class=\"input\" id=\"doi-year\"></div><div><label class=\"form-label\" for=\"doi-volume\">Том</label><input class=\"input\" id=\"doi-volume\"></div><div><label class=\"form-label\" for=\"doi-issue\">Нөмір</label><input class=\"input\" id=\"doi-issue\"></div><div><label class=\"form-label\" for=\"doi-pages\">Беттер немесе мақала нөмірі</label><input class=\"input\" id=\"doi-pages\"></div></div>\n<div style=\"margin-top:14px\"><button type=\"button\" class=\"btn btn-primary\" id=\"doiGo\">Сілтемені тексеру</button></div>\n<div id=\"doiOut\" aria-live=\"polite\"></div></div>\n\n                ";
+document.getElementById('criteriaGrid').previousElementSibling.insertAdjacentHTML('beforebegin',CARD);
+var $=function(i){return document.getElementById(i)},K=['doi','title','authors','journal','year','volume','issue','pages'];
+var val=function(k){return $('doi-'+k).value.trim()};
+var norm=function(s){return String(s||'').replace(/<[^>]*>/g,'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/&amp;/g,'&').replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/^the /,'')};
+function sim(a,b){a=norm(a);b=norm(b);if(a===b)return 1;var m={},n=0,i,g;for(i=0;i<a.length-1;i++){g=a.substr(i,2);m[g]=(m[g]||0)+1}for(i=0;i<b.length-1;i++){g=b.substr(i,2);if(m[g]>0){m[g]--;n++}}return 2*n/Math.max(1,a.length+b.length-2)}
+var pg=function(s){return String(s||'').toLowerCase().replace(/[‐-―−]/g,'-').replace(/\s/g,'')};
+var title=function(w){return ((w.title||[''])[0]+((w.subtitle||[])[0]?': '+w.subtitle[0]:''))};
+var tsim=function(t,w){return Math.max(sim(t,title(w)),sim(t,(w.title||[''])[0]))};
+function compare(q,w){
+  var rows=[],add=function(n,mine,real,s){if(mine)rows.push({n:n,mine:mine,real:real||'Crossref-те жоқ',s:real?s:null})};
+  add('Атауы',q.title,title(w),tsim(q.title,w)>=0.9?1:tsim(q.title,w)>=0.6?0.5:0);
+  var au=(w.author||[]).map(function(a){return a.family||a.name||''});
+  if(q.authors){
+    var etal=/et al|т\.\s?б/i.test(q.authors);
+    var mine=q.authors.replace(/et al\.?|т\.\s?б\.?/gi,'').split(/[,;]/).map(norm).filter(Boolean),real=au.map(norm);
+    var hit=mine.filter(function(m){return real.indexOf(m)>=0}).length;
+    var full=hit===mine.length&&mine[0]===real[0]&&(etal||mine.length===real.length);
+    add('Авторлар',q.authors,au.join(', '),full?1:hit?0.5:0);
+  }
+  var j=(w['container-title']||[]).concat(w['short-container-title']||[]);
+  add('Журнал',q.journal,j[0],j.some(function(x){return sim(q.journal,x)>=0.9})?1:0);
+  var ys=['published-print','published-online','issued'].map(function(k){return w[k]&&w[k]['date-parts']&&w[k]['date-parts'][0][0]}).filter(Boolean);
+  add('Жыл',q.year,ys.filter(function(y,i){return ys.indexOf(y)===i}).join(' / '),ys.indexOf(Number(q.year))>=0?1:0);
+  add('Том',q.volume,w.volume,q.volume===String(w.volume)?1:0);
+  add('Нөмір',q.issue,w.issue,q.issue===String(w.issue)?1:0);
+  var p=w.page||w['article-number'];
+  add('Беттер',q.pages,p,pg(q.pages)===pg(p)||pg(q.pages)===pg(w['article-number'])?1:0);
+  var c=rows.filter(function(r){return r.s!==null}),sum=c.reduce(function(a,r){return a+r.s},0);
+  var pct=c.length?Math.round(sum/c.length*100):null;
+  var other=q.title&&tsim(q.title,w)<0.6;
+  return {rows:rows,sum:sum,count:c.length,pct:pct,k3:pct===null?null:other?0:pct===100?2:pct>=50?1:0,other:other};
+}
+function get(url){return fetch(url).then(function(r){if(r.status===404)return null;if(!r.ok)throw new Error(r.status);return r.json().then(function(d){return d.message})})}
+function find(q){
+  var doi=q.doi.replace(/^(https?:\/\/(dx\.)?doi\.org\/|doi:\s*)/i,'').replace(/[.\s]+$/,'');
+  if(doi)return get('https://api.crossref.org/works/'+encodeURIComponent(doi));
+  return get('https://api.crossref.org/works?rows=5&query.bibliographic='+encodeURIComponent(q.title+' '+q.journal)).then(function(m){
+    var best=((m&&m.items)||[]).map(function(w){return {w:w,s:tsim(q.title,w)}}).sort(function(a,b){return b.s-a.s})[0];
+    return best&&best.s>=0.6?best.w:null});
+}
+function note(t,ok){$('doiOut').innerHTML='<div class="cs-note'+(ok?' cs-ok':'')+'">'+t+'</div>'}
+function show(q,w){
+  if(!w){note(q.doi?'Бұл DOI Crossref-те тіркелмеген. DOI-ді doi.org сайтында да тексеріңіз.':'Ұқсас атаулы жазба Crossref-тен табылмады. Бұл сілтеме ойдан шығарылған дегенді әлі білдірмейді: кітаптар мен кейбір журналдар базада жоқ.');return}
+  var r=compare(q,w),e=escapeHtml,link='<a href="https://doi.org/'+e(w.DOI)+'" target="_blank" rel="noopener">'+e(w.DOI)+'</a>';
+  var h='<p class="card-sub" style="margin:14px 0 8px">Табылған жазба: <b>'+e(title(w).replace(/<[^>]*>/g,''))+'</b>, DOI '+link+'</p>';
+  if(r.pct===null){$('doiOut').innerHTML=h+'<div class="cs-note">Салыстыру үшін DOI-ден басқа өрістерді де толтырыңыз.</div>';return}
+  h+='<div class="table-wrap"><table><thead><tr><th>Өріс</th><th>ЖИ бергені</th><th>Crossref</th><th>Ұпай</th></tr></thead><tbody>'+r.rows.map(function(x){return '<tr><td>'+x.n+'</td><td>'+e(x.mine)+'</td><td>'+e(x.real)+'</td><td><b style="color:'+(x.s===1?'#166534':x.s?'#92400e':'#991b1b')+'">'+(x.s===null?'есепке кірмейді':String(x.s).replace('.',','))+'</b></td></tr>'}).join('')+'</tbody></table></div>';
+  h+='<p style="margin:12px 0 4px;font-size:20px;font-weight:800">Сәйкестік: '+String(r.sum).replace('.',',')+' / '+r.count+' = '+r.pct+'%</p>';
+  if(r.other)h+='<div class="cs-note">Атауы мүлде басқа: DOI басқа мақалаға сілтеп тұруы мүмкін.</div>';
+  h+='<button type="button" class="btn btn-soft btn-sm" id="doiK3" style="margin-top:8px">К3 критерийіне '+r.k3+' балл қою</button>';
+  $('doiOut').innerHTML=h;
+  $('doiK3').onclick=function(){$('crit-K3-'+r.k3).checked=true;updateLiveScore();showToast('К3 = '+r.k3+' белгіленді.','success')};
+}
+$('doiGo').onclick=function(){
+  var q={};K.forEach(function(k){q[k]=val(k)});
+  if(!q.doi&&!q.title){note('DOI немесе мақала атауын енгізіңіз.');return}
+  var b=$('doiGo');b.disabled=true;note('Crossref-тен ізделіп жатыр…',true);
+  find(q).then(function(w){show(q,w)}).catch(function(){note('Crossref-ке қосылу мүмкін болмады. Интернетті тексеріп, қайта басыңыз.')}).then(function(){b.disabled=false});
+};
+$('doiDemo').onclick=function(){
+  var d=['',"Edgar Dale's Pyramid of Learning in medical education: a literature review",'Letrud','Medical Teacher','2013','35','5','e1584–e1590'];
+  K.forEach(function(k,i){$('doi-'+k).value=d[i]});$('doiOut').innerHTML='';
+};
+window.__doiCompare=compare;
+})();
+</script>
 </body>
 </html>
